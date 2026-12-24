@@ -51,7 +51,7 @@ body{margin:0}
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.4.0';
+const VERSAO = '0.4.1';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,7 +128,7 @@ function doServidor(D, trilha, banca) {
 /* ---------- Estado da tela ---------- */
 const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex: 0,
   qf: { trilha: 1, banca: 0, orgao: 0, ano: 0, disc: 0, assunto: 0, tipo: '' }, qs: { naoResolvidas: false, errei: false, semAnuladas: true, semDesatualizadas: true, comComentario: false },
-  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {}, cr: { min: 600, dias: [1, 2, 3, 4, 5], hora: '19:30', trilha: 0 } };
+  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {}, cr: { min: 600, dias: [1, 2, 3, 4, 5], hora: '19:30', trilha: 0, agenda: false } };
 let D = null;
 const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
   ['Estudar', [['cronograma', 'Cronograma de hoje'], ['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
@@ -351,10 +351,10 @@ async function crGravarNovos(novos) {
 }
 async function crSync(fn) { if (MODO !== 'banco') return; try { const r = await fn(); if (r && r.error) throw r.error; } catch (e) { avisar('Não consegui guardar na sua conta. Recarregue a página.'); } }
 async function crCriarPlano() {
-  const trilha = E.cr.trilha || E.et, plano = { id: crSeq--, trilha_id: trilha, nome: (D.trilhas.find((t) => t.id === trilha) || {}).nome || 'Plano', minutos_semana: E.cr.min, dias: E.cr.dias.slice().sort(), hora: E.cr.hora || null };
+  const trilha = E.cr.trilha || E.et, plano = { id: crSeq--, trilha_id: trilha, nome: (D.trilhas.find((t) => t.id === trilha) || {}).nome || 'Plano', minutos_semana: E.cr.min, dias: E.cr.dias.slice().sort(), hora: E.cr.hora || null, na_agenda: !!E.cr.agenda };
   if (!plano.dias.length) return avisar('Escolha pelo menos um dia de estudo.');
   if (MODO === 'banco') {
-    const { data, error } = await sb.from('concurso_plano').insert({ trilha_id: plano.trilha_id, nome: plano.nome, minutos_semana: plano.minutos_semana, dias: plano.dias, hora: plano.hora }).select().single();
+    const { data, error } = await sb.from('concurso_plano').insert({ trilha_id: plano.trilha_id, nome: plano.nome, minutos_semana: plano.minutos_semana, dias: plano.dias, hora: plano.hora, na_agenda: plano.na_agenda }).select().single();
     if (error) return avisar('Não consegui criar o plano na sua conta.');
     plano.id = data.id;
   }
@@ -383,7 +383,7 @@ function crAssunto(b, aid) { const a = b.assuntos.find((x) => x.id === aid); if 
 async function carregarCronograma() {
   const t = hojeIso();
   const [planos, blocos] = await Promise.all([
-    tudo('concurso_plano', 'id, trilha_id, nome, minutos_semana, dias, hora, ativo'),
+    tudo('concurso_plano', 'id, trilha_id, nome, minutos_semana, dias, hora, ativo, na_agenda'),
     sb.from('concurso_plano_bloco').select('id, plano_id, data, ordem, tipo, disciplina_id, minutos_previstos, minutos_feitos, hora, concluido_em').gte('data', somaDias(t, -14)).lte('data', somaDias(t, 28)).then((r) => { if (r.error) throw r.error; return r.data || []; })]);
   const plano = planos.find((p) => p.ativo) || null;
   const ids = blocos.map((b) => b.id); let ass = [];
@@ -394,15 +394,17 @@ async function carregarCronograma() {
 }
 function telaCronograma() {
   const pl = local.s.plano, nomeDisc = (id) => (D.disciplinas.find((d) => d.id === id) || {}).nome || 'Disciplina', nomeAss = (id) => (D.assuntos.find((a) => a.id === id) || {}).nome || 'Assunto';
-  const ligado = MODO === 'banco' ? '<span class="selo k">Ligado à Agenda Inicial</span>' : '<span class="selo">No laboratório a Agenda não recebe</span>';
+  const naAgenda = MODO === 'banco' && !!(pl && pl.na_agenda);
+  const ligado = MODO !== 'banco' ? '<span class="selo">No laboratório a Agenda não recebe</span>' : !pl ? '' : naAgenda ? '<span class="selo k">Ligado à Agenda Inicial</span>' : '<span class="selo">Só no Concurso Inicial</span>';
   if (!pl) {
     const tr = E.cr.trilha || E.et, horas = [[360, '6h'], [600, '10h'], [900, '15h'], [1200, '20h'], [1800, '30h']];
-    return `<div class="cab"><div><h1>Cronograma de hoje</h1><p class="s">Monte o plano uma vez. Os blocos de cada dia vão para a agenda Estudos, na Agenda Inicial, com os assuntos como subregistros.</p></div>${ligado}</div>
+    return `<div class="cab"><div><h1>Cronograma de hoje</h1><p class="s">Monte o plano uma vez. O Concurso distribui os blocos de cada dia, com a disciplina e os assuntos.</p></div>${ligado}</div>
     <section class="cx"><div class="cc"><h2>Seu plano</h2></div><div class="cp">
       <div><h3>Trilha</h3><div class="chips" style="margin-top: 8px">${D.trilhas.map((t) => `<button type="button" class="chip" aria-pressed="${t.id === tr}" data-acao="cr-trilha" data-v="${t.id}">${esc(t.nome)}</button>`).join('')}</div></div>
       <div><h3>Horas por semana</h3><div class="chips" style="margin-top: 8px">${horas.map(([m, n]) => `<button type="button" class="chip" aria-pressed="${E.cr.min === m}" data-acao="cr-min" data-v="${m}">${n}</button>`).join('')}</div></div>
       <div><h3>Dias de estudo</h3><div class="chips" style="margin-top: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" class="chip" aria-pressed="${E.cr.dias.includes(d)}" data-acao="cr-dia" data-v="${d}">${DIAS_NOME[d]}</button>`).join('')}</div></div>
-      <label class="campo" style="max-width: 220px">Horário do bloco na Agenda<input type="time" data-cr="hora" value="${esc(E.cr.hora)}"></label>
+      <label class="campo" style="max-width: 220px">Horário do bloco<input type="time" data-cr="hora" value="${esc(E.cr.hora)}"></label>
+      <div><h3>Agenda Inicial</h3><div class="chips" style="margin-top: 8px"><button type="button" class="chip" aria-pressed="${!!E.cr.agenda}" data-acao="cr-agenda">Mostrar o cronograma na Agenda Inicial</button></div><p class="r" style="margin-top: 4px">Opcional. Ligada, os blocos aparecem na agenda Estudos, com os assuntos como subregistros, e marcar de um lado marca do outro. Dá para mudar quando quiser.</p></div>
       <p class="r">${hm(E.cr.min)} por semana em ${E.cr.dias.length} ${E.cr.dias.length === 1 ? 'dia' : 'dias'}: cerca de ${hm(Math.round(E.cr.min / Math.max(1, E.cr.dias.length) / 10) * 10)} por dia. A disciplina de cada dia segue a prioridade da estatística e o seu acerto.</p>
       <div class="chips"><button type="button" class="b p" data-acao="cr-criar">Criar o cronograma</button></div>
     </div></section>`;
@@ -413,18 +415,18 @@ function telaCronograma() {
     return `<div class="${d === t ? 'hj' : ''}"><span class="r">${DIAS_NOME[diaSemana(d)]} ${Number(d.slice(8))}</span><strong class="n">${p ? hm(f) : 'folga'}</strong><span class="tr"><i style="width: ${p ? Math.min(100, Math.round(f / p * 100)) : 0}%"></i></span><span class="r">${p ? 'de ' + hm(p) : ''}</span></div>`; }).join('');
   const prevDia = hoje.reduce((a, b) => a + b.prev, 0), feitoDia = hoje.reduce((a, b) => a + (blocoFeito(b) ? Math.max(b.feitos, b.prev) : b.feitos), 0);
   const cartao = (b) => { const f = blocoFeito(b), m = f ? Math.max(b.feitos, b.prev) : b.feitos;
-    return `<section class="cx"><div class="cc"><h2>${esc(nomeDisc(b.disciplina_id))}</h2><span class="selo ${f ? 'k' : 'a'}">${hm(m)} de ${hm(b.prev)}${MODO === 'banco' ? (f ? ': marcado na Agenda' : ': aberto na Agenda') : ''}</span></div><div class="bloco">
-      <div><p class="r" style="margin-bottom: 4px">Assuntos do bloco${MODO === 'banco' ? ': aparecem como subregistros na Agenda' : ''}</p><ul>${b.assuntos.map((a) => `<li><button type="button" class="ck" aria-pressed="${a.visto}" data-acao="cr-ass" data-v="${b.id}" data-a="${a.id}"><i aria-hidden="true">${a.visto ? '✓' : ''}</i><span>${esc(nomeAss(a.id))}</span></button></li>`).join('') || '<li class="r">Sem assunto marcado.</li>'}</ul>
+    return `<section class="cx"><div class="cc"><h2>${esc(nomeDisc(b.disciplina_id))}</h2><span class="selo ${f ? 'k' : 'a'}">${hm(m)} de ${hm(b.prev)}${naAgenda ? (f ? ': marcado na Agenda' : ': aberto na Agenda') : ''}</span></div><div class="bloco">
+      <div><p class="r" style="margin-bottom: 4px">Assuntos do bloco${naAgenda ? ': aparecem como subregistros na Agenda' : ''}</p><ul>${b.assuntos.map((a) => `<li><button type="button" class="ck" aria-pressed="${a.visto}" data-acao="cr-ass" data-v="${b.id}" data-a="${a.id}"><i aria-hidden="true">${a.visto ? '✓' : ''}</i><span>${esc(nomeAss(a.id))}</span></button></li>`).join('') || '<li class="r">Sem assunto marcado.</li>'}</ul>
         <div class="chips" style="margin-top: 8px"><button type="button" class="b c" data-acao="cr-questoes" data-v="${b.id}">Resolver questões dos assuntos</button></div></div>
       <div style="display: flex; flex-direction: column; gap: 12px"><div><p class="r">Horas do bloco${b.hora ? ', às ' + esc(b.hora) : ''}</p><p><strong class="n" style="font-size: 22px; line-height: 32px">${hm(m)} de ${hm(b.prev)}</strong></p><span class="tr" style="display: block"><i style="width: ${Math.min(100, Math.round(m / b.prev * 100))}%"></i></span></div>
         ${f ? `<button type="button" class="b" data-acao="cr-reabrir" data-v="${b.id}">Reabrir o bloco</button>` : `<button type="button" class="b" data-acao="cr-mais" data-v="${b.id}">Registrar mais 30 min</button><button type="button" class="b p" data-acao="cr-fechar" data-v="${b.id}">Fechar as horas do bloco</button>`}
-        <p class="r">${f ? 'Feito. ' + (MODO === 'banco' ? 'A Agenda Inicial já mostra o item como feito.' : '') : (MODO === 'banco' ? 'Ao fechar, o item do dia fica feito na Agenda Inicial.' : 'No laboratório fica só neste navegador.')}</p></div>
+        <p class="r">${f ? 'Feito.' + (naAgenda ? ' A Agenda Inicial já mostra o item como feito.' : '') : naAgenda ? 'Ao fechar, o item do dia fica feito na Agenda Inicial.' : MODO === 'banco' ? 'Fica guardado na sua conta.' : 'No laboratório fica só neste navegador.'}</p></div>
     </div></section>`; };
   const prox = local.s.blocos.filter((b) => b.data > t).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 8);
   return `<div class="cab"><div><h1>Cronograma de hoje</h1><p class="s">${dataLonga(t)}: ${prevDia ? hm(prevDia) + ' planejadas, ' + hm(feitoDia) + ' feitas' : 'dia sem bloco no plano'}</p></div>${ligado}</div>
   <section class="semana" aria-label="Semana">${semana}</section>
   ${hoje.map(cartao).join('') || `<section class="cx"><p class="vazio">Hoje não tem bloco. ${pl.dias.includes(diaSemana(t)) ? 'Use Refazer os próximos dias para montar.' : 'Hoje não é dia de estudo no plano.'}</p></section>`}
-  <section class="cx"><div class="cc"><h2>Próximos dias</h2><div class="chips"><button type="button" class="b c" data-acao="cr-refazer">Refazer os próximos dias</button><button type="button" class="b c" data-acao="cr-novo">Mudar o plano</button></div></div>
+  <section class="cx"><div class="cc"><h2>Próximos dias</h2><div class="chips"><button type="button" class="b c" data-acao="cr-refazer">Refazer os próximos dias</button>${MODO === 'banco' ? `<button type="button" class="b c" data-acao="cr-agenda-plano">${naAgenda ? 'Tirar da Agenda Inicial' : 'Mostrar na Agenda Inicial'}</button>` : ''}<button type="button" class="b c" data-acao="cr-novo">Mudar o plano</button></div></div>
     <ul class="lista">${prox.map((b) => `<li class="li"><div class="m"><strong>${esc(dataLonga(b.data))}</strong><p class="s">${esc(nomeDisc(b.disciplina_id))}: ${b.assuntos.map((a) => esc(nomeAss(a.id))).join('; ')}</p></div><span class="n r">${hm(b.prev)}</span></li>`).join('') || '<li class="li"><span class="r">Nada nos próximos dias.</span></li>'}</ul>
     <p class="r" style="padding: 0 16px 12px">Plano: ${hm(pl.minutos_semana)} por semana, ${pl.dias.slice().sort().map((d) => DIAS_NOME[d]).join(', ')}${pl.hora ? ', às ' + esc(pl.hora) : ''}.</p></section>`;
 }
@@ -451,9 +453,11 @@ document.addEventListener('click', (ev) => {
   else if (a === 'cr-trilha') E.cr.trilha = +v;
   else if (a === 'cr-min') E.cr.min = +v;
   else if (a === 'cr-dia') { const d = +v; E.cr.dias = E.cr.dias.includes(d) ? E.cr.dias.filter((x) => x !== d) : E.cr.dias.concat(d); }
+  else if (a === 'cr-agenda') E.cr.agenda = !E.cr.agenda;
+  else if (a === 'cr-agenda-plano') { const pl = local.s.plano; if (pl) { pl.na_agenda = !pl.na_agenda; local.salvar(); crSync(() => sb.from('concurso_plano').update({ na_agenda: pl.na_agenda }).eq('id', pl.id)); avisar(pl.na_agenda ? 'O cronograma passa a aparecer na Agenda Inicial.' : 'O cronograma saiu da Agenda Inicial. Continua todo aqui.'); } }
   else if (a === 'cr-criar') { crCriarPlano(); return; }
   else if (a === 'cr-refazer') { crRefazer(); return; }
-  else if (a === 'cr-novo') { if (local.s.plano) { E.cr = { min: local.s.plano.minutos_semana, dias: local.s.plano.dias.slice(), hora: local.s.plano.hora || '', trilha: local.s.plano.trilha_id }; const id = local.s.plano.id; crSync(() => sb.from('concurso_plano').update({ ativo: false }).eq('id', id)); local.s.plano = null; local.salvar(); } }
+  else if (a === 'cr-novo') { if (local.s.plano) { E.cr = { min: local.s.plano.minutos_semana, dias: local.s.plano.dias.slice(), hora: local.s.plano.hora || '', trilha: local.s.plano.trilha_id, agenda: !!local.s.plano.na_agenda }; const id = local.s.plano.id; crSync(() => sb.from('concurso_plano').update({ ativo: false }).eq('id', id)); local.s.plano = null; local.salvar(); } }
   else if (a === 'cr-ass') { const b = crBloco(v); if (b) crAssunto(b, +el.dataset.a); }
   else if (a === 'cr-mais') { const b = crBloco(v); if (b) crMinutos(b, Math.min(b.prev, b.feitos + 30)); }
   else if (a === 'cr-fechar') { const b = crBloco(v); if (b) crFechar(b); }

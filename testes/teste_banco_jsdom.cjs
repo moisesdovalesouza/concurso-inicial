@@ -70,7 +70,8 @@ abrir(false, (w, gravados) => {
         d2.querySelector('[data-acao="cr-criar"]').click();
         setTimeout(() => {
           const pl = gravados2.find((g) => g[0] === 'concurso_plano'), bl = gravados2.filter((g) => g[0] === 'concurso_plano_bloco'), as = gravados2.filter((g) => g[0] === 'concurso_plano_bloco_assunto');
-          ok('criar o plano grava o plano no banco', pl && pl[1].minutos_semana === 600 && pl[1].dias.join() === '1,2,3,4,5' && pl[1].hora === '19:30', JSON.stringify(pl && pl[1]));
+          ok('criar o plano grava o plano no banco', pl && pl[1].minutos_semana === 600 && pl[1].dias.join() === '1,2,3,4,5' && pl[1].hora === '19:30' && pl[1].na_agenda === false, JSON.stringify(pl && pl[1]));
+          ok('a Agenda vem desligada: a tela diz que fica só no Concurso', d2.querySelector('main').textContent.includes('Só no Concurso Inicial') && !d2.querySelector('main').textContent.includes('Ligado à Agenda Inicial'));
           ok('gera blocos dos próximos 14 dias só nos dias do plano', bl.length === 10 && bl.every((g) => { const dd = new Date(g[1].data + 'T12:00:00').getDay(); return dd >= 1 && dd <= 5; }) && bl.every((g) => g[1].minutos_previstos === 120 && g[1].hora === '19:30'), String(bl.length));
           ok('cada bloco ganha dois assuntos da sua disciplina', as.length === bl.length * 2 && as.every((g) => { const b = bl.find((x) => x[1].id === g[1].bloco_id); const a = lab.assuntos.find((x) => x.id === g[1].assunto_id); return b && a && a.disciplina_id === b[1].disciplina_id; }));
           const discs = new Set(bl.map((g) => g[1].disciplina_id));
@@ -86,10 +87,16 @@ abrir(false, (w, gravados) => {
             ok('marcar assunto grava visto', ua && ua[1].visto === true);
             d2.querySelector('[data-acao="cr-fechar"]').click(); await z(30);
             const uf = gravados2.filter((g) => g[0] === 'concurso_plano_bloco:update').pop();
-            ok('fechar as horas grava minutos e concluído', uf && uf[1].minutos_feitos === 120 && !!uf[1].concluido_em && d2.body.textContent.includes('marcado na Agenda'));
+            ok('fechar as horas grava minutos e concluído', uf && uf[1].minutos_feitos === 120 && !!uf[1].concluido_em && d2.querySelector('main').textContent.includes('Feito.') && !d2.querySelector('main').textContent.includes('marcado na Agenda'));
             d2.querySelector('[data-acao="cr-reabrir"]').click(); await z(30);
             const ur = gravados2.filter((g) => g[0] === 'concurso_plano_bloco:update').pop();
             ok('reabrir limpa o concluído', ur && ur[1].concluido_em === null);
+            d2.querySelector('[data-acao="cr-agenda-plano"]').click(); await z(30);
+            const ua2 = gravados2.filter((g) => g[0] === 'concurso_plano:update').pop();
+            ok('ligar a Agenda depois grava a opção e muda a tela', ua2 && ua2[1].na_agenda === true && d2.querySelector('main').textContent.includes('Ligado à Agenda Inicial') && d2.querySelector('main').textContent.includes('aberto na Agenda'));
+            d2.querySelector('[data-acao="cr-agenda-plano"]').click(); await z(30);
+            const ua3 = gravados2.filter((g) => g[0] === 'concurso_plano:update').pop();
+            ok('desligar tira da Agenda e o cronograma continua no Concurso', ua3 && ua3[1].na_agenda === false && d2.querySelectorAll('.bloco').length >= 1);
           } else ok('hoje é dia sem bloco (fim de semana): pulei os cliques do dia', true);
           d2.querySelector('[data-acao="cr-refazer"]').click();
           setTimeout(() => {
