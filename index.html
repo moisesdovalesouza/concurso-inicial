@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurso Inicial</title>
+<meta name="application-name" content="Concurso Inicial">
+<link rel="icon" type="image/svg+xml" href="assets/icone.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+
+
+.ci{--fundo:#fafaf8;--sup:#fff;--sup2:#f2f2ee;--borda:#d6d6d2;--tx:#1a1a1a;--tx2:#5c5c58;--marca:#b8962e;--sobre:#1a1a1a;--suave:#f5f0e1;--erro:#9a3b2e;--aten:#7d621a;--ok:#4a6b45;--graf:#9c7d22;--trilho:#e6e6e2;--lat:#1a1a1a;--latb:#2e2e2e;--latt:#ededea;--latt2:#a3a39e;container-type:inline-size;min-height:100vh;background:var(--fundo);color:var(--tx);font:14px/24px "IBM Plex Sans",system-ui,sans-serif}
+.ci.esc{--fundo:#141414;--sup:#1e1e1e;--sup2:#252525;--borda:#333;--tx:#ededea;--tx2:#a3a39e;--marca:#c9a84c;--sobre:#141414;--suave:#322c1c;--erro:#d98474;--aten:#c9a84c;--ok:#8fb088;--graf:#b08e3a;--trilho:#333;--lat:#0e0e0e;--latb:#262626;--latt2:#999994;color-scheme:dark}
+.ci *{box-sizing:border-box;min-width:0}.ci h1,.ci h2,.ci h3,.ci p,.ci ul,.ci ol{margin:0;padding:0;list-style:none}.ci h1{font-size:24px;line-height:32px;font-weight:600}.ci h2{font-size:16px;font-weight:600}.ci h3{font-size:14px;font-weight:600}.ci a{color:inherit}
+.ci .casca{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.ci .menu{background:var(--lat);color:var(--latt);display:flex;flex-direction:column;gap:16px;padding-bottom:16px}.ci .marca{height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:600;font-size:16px}.ci .grupo>span{display:block;padding:0 16px 4px;font-size:12px;line-height:16px;color:var(--latt2)}
+.ci .mi{width:100%;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border:0;border-left:2px solid transparent;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ci .mi:hover,.ci .mi[aria-current=page]{background:var(--latb)}.ci .mi[aria-current=page]{border-color:var(--marca);font-weight:600}.ci .mi:disabled{color:var(--latt2);background:none;cursor:default}.ci .mi small{font-size:12px}
+.ci .topo{min-height:56px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:8px 32px;background:var(--sup);border-bottom:1px solid var(--borda)}.ci .pag{max-width:1104px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:24px}.ci .cab{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}.ci .cab>div:first-child{flex:1 1 420px}
+.ci .b{min-height:40px;padding:4px 16px;border:1px solid var(--borda);border-radius:2px;background:var(--sup);color:var(--tx);font:inherit;font-weight:500;cursor:pointer}.ci .b:hover{background:var(--sup2)}.ci .b.p{background:var(--marca);border-color:var(--marca);color:var(--sobre);font-weight:600}.ci .b.c{min-height:32px;font-size:13px;padding:2px 12px}.ci .b.c[aria-pressed=true]{background:var(--suave);border-color:var(--marca)}.ci .b:disabled{opacity:.5;cursor:not-allowed}.ci :focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+.ci .chip{min-height:32px;padding:2px 12px;border:1px solid var(--borda);border-radius:2px;background:var(--fundo);color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}.ci .chip[aria-pressed=true]{background:var(--suave);border-color:var(--marca);color:var(--tx);font-weight:500}.ci .chips{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.ci .cx{background:var(--sup);border:1px solid var(--borda);border-radius:4px}.ci .cc{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:12px 16px;border-bottom:1px solid var(--borda)}.ci .cp{padding:16px;display:flex;flex-direction:column;gap:16px}.ci .s{color:var(--tx2)}.ci .r{font-size:12px;line-height:16px;color:var(--tx2)}.ci .n{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.ci .selo{flex:none;display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border:1px solid var(--borda);border-radius:2px;font-size:12px;line-height:16px;font-weight:500;color:var(--tx2)}.ci .selo.a{border-color:var(--marca);color:var(--aten)}.ci .selo.e{border-color:var(--erro);color:var(--erro)}.ci .selo.k{border-color:var(--ok);color:var(--ok)}
+.ci .g2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}.ci .col{display:flex;flex-direction:column;gap:24px}.ci .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--borda);border:1px solid var(--borda);border-radius:4px;overflow:hidden}.ci .nums>div{background:var(--sup);padding:16px}.ci .nums b{display:block;font:600 28px/40px "IBM Plex Mono",monospace}
+.ci .li{display:flex;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--borda)}.ci .li:first-child{border-top:0}.ci .li>.m{flex:1 1 auto}.ci .lista{padding:4px 16px}.ci .dt{flex:0 0 76px;text-align:center;border-right:1px solid var(--borda);padding-right:12px;align-self:stretch}.ci .dt b{display:block;font:600 22px/28px "IBM Plex Mono",monospace}
+.ci .tr{height:8px;background:var(--trilho);border-radius:2px;position:relative;flex:1 1 auto}.ci .tr>i{position:absolute;left:0;top:0;bottom:0;background:var(--graf);border-radius:0 2px 2px 0}.ci .alt{display:flex;gap:12px;width:100%;padding:12px 16px;border:1px solid var(--borda);border-radius:2px;background:var(--sup);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.ci .alt[aria-pressed=true]{border-color:var(--marca);background:var(--suave)}.ci .alt.k{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.ci .alt.e{border-color:var(--erro);box-shadow:inset 0 0 0 1px var(--erro)}
+.ci .rol{overflow-x:auto}.ci table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}.ci th{font-size:12px;line-height:16px;font-weight:500;color:var(--tx2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--borda)}.ci td{padding:10px 12px;border-bottom:1px solid var(--borda)}.ci tbody tr:last-child td{border-bottom:0}.ci .d{text-align:right}
+.ci .campo{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px;font-weight:500;color:var(--tx2)}.ci select,.ci textarea,.ci input{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--borda);border-radius:2px;background:var(--fundo);color:var(--tx);font:400 14px/24px "IBM Plex Sans",system-ui,sans-serif}.ci .lin{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:16px;align-items:center;min-height:36px}.ci .aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;width:max-content;max-width:min(460px,90%);padding:12px 16px;border-radius:4px;background:var(--tx);color:var(--fundo)}.ci .so{display:none}
+.ci .filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}.ci .linb{width:100%;border:0;border-left:2px solid transparent;background:none;color:inherit;font:inherit;text-align:left;padding:4px 8px;cursor:pointer;border-radius:0 2px 2px 0}.ci .linb[aria-pressed=true]{background:var(--sup2);border-left-color:var(--graf)}.ci .mapa{display:grid;grid-template-columns:150px repeat(5,minmax(0,1fr));gap:2px;align-items:center}.ci .mc{height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:2px}.ci .sit{display:flex;flex-direction:column;gap:12px}.ci .seg{position:absolute;top:0;bottom:0;box-shadow:inset -2px 0 0 var(--sup)}.ci .anos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:120px}.ci .anos>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}.ci .anos i{display:block;width:100%;max-width:40px;background:var(--graf);border-radius:2px 2px 0 0}.ci .dist{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:12px;align-items:center;min-height:28px}
+@container (max-width:900px){.ci .filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.ci .casca{display:block}.ci .menu{gap:0;padding:0}.ci .menu nav{display:none;padding-bottom:16px}.ci .menu nav.ab{display:block}.ci .marca{justify-content:space-between}.ci .so{display:inline-flex}.ci .g2{grid-template-columns:minmax(0,1fr)}.ci .pag{padding:24px 16px}.ci .topo{padding:8px 16px}.ci .nums{grid-template-columns:repeat(2,minmax(0,1fr))}.ci .b,.ci .chip,.ci .mi,.ci .b.c{min-height:44px}.ci select,.ci textarea,.ci input{font-size:16px}}
+@container (max-width:560px){.ci .li.q{flex-wrap:wrap}.ci .li.q>.m{flex:1 1 calc(100% - 100px)}.ci .cab .b{width:100%}.ci .lin{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0}.ci .lin .tr{grid-column:1/-1;grid-row:2}.ci .dt{flex-basis:64px}.ci table{min-width:0}.ci th,.ci td{padding:10px 4px;font-size:13px}.ci td .tr{display:none}.ci td .b.c{padding:2px 6px}.ci th{font-size:11px}}
+
+body{margin:0}
+.ci .faixa-lab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 32px;background:var(--suave);border-bottom:1px solid var(--borda);font-size:13px}
+.ci .vazio{padding:16px;color:var(--tx2)}
+.ci select:focus-visible,.ci .chip:focus-visible,.ci .b:focus-visible,.ci .alt:focus-visible,.ci .mi:focus-visible,.ci .linb:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+@media (max-width:900px){.ci .faixa-lab{padding:8px 16px}}
+
+</style>
+</head>
+<body>
+<div id="app" class="ci"><p style="padding:32px">Carregando o Concurso Inicial...</p></div>
+<script>
+'use strict';
+/* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
+   (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
+   No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
+const VERSAO = '0.1.0-lab';
+const CHAVE = 'concurso-inicial-lab-v1';
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pctTxt = (v, casas = 1) => (Math.round(v * 100 * 10 ** casas) / 10 ** casas).toString().replace('.', ',') + '%';
+const num = (v) => Number(v).toLocaleString('pt-BR');
+function wilson(k, n) { if (!n) return [0, 0]; const z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), e = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - e) / d, (c + e) / d]; }
+
+/* ---------- Armazenamento local (laboratório) ---------- */
+const local = (() => { let s; try { s = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { s = {}; }
+  s.respostas ??= []; s.comentarios ??= []; s.cadernos ??= [{ id: 1, nome: 'Revisão de véspera', questoes: [] }]; s.tema ??= 'auto';
+  return { s, salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) {} } }; })();
+
+/* ---------- Estatística no navegador (mesma regra da conta noturna) ---------- */
+// Usada quando o filtro de estado ou período corta o grupo; sem esses filtros, vale a tabela da noite.
+function baseConta(D, f) {
+  const prov = new Map(D.provas.filter((p) => p.situacao === 'conferida').map((p) => [p.id, p]));
+  const org = new Map(D.orgaos.map((o) => [o.id, o]));
+  const assDisc = new Map(D.assuntos.map((a) => [a.id, a.disciplina_id]));
+  const out = [];
+  for (const q of D.questoes) {
+    const p = prov.get(q.prova_id); if (!p) continue;
+    if (q.situacao === 'anulada' || q.gabarito == null || q.tipo === 'discursiva') continue;
+    if (p.trilha_id !== f.trilha) continue;
+    if (f.banca && p.banca_id !== f.banca) continue;
+    if (f.uf && org.get(p.orgao_id).uf !== f.uf) continue;
+    if (f.anoMin && p.ano < f.anoMin) continue;
+    out.push({ q, p, uf: org.get(p.orgao_id).uf, disc: q.assunto_id ? assDisc.get(q.assunto_id) : null, nCad: p.n_questoes });
+  }
+  return out;
+}
+function calcular(B) {
+  const n = B.length, provas = new Set(B.map((b) => b.p.id));
+  const r = { resumo: { n_provas: provas.size, n_questoes: n, n_bancas: new Set(B.map((b) => b.p.banca_id)).size, n_ufs: new Set(B.map((b) => b.uf)).size, conclusiva: provas.size >= 5 } };
+  const cont = new Map(); B.forEach((b) => b.q.assunto_id && cont.set(b.q.assunto_id, (cont.get(b.q.assunto_id) || 0) + 1));
+  const lista = [...cont].sort((x, y) => y[1] - x[1]);
+  r.assunto = lista.map(([id, k]) => { const [lo, hi] = wilson(k, n); return { assunto_id: id, k, n, n_provas: provas.size, pct: k / n, lo, hi, posicao: 1 + lista.filter((x) => x[1] > k).length }; });
+  const pos = new Map(); B.forEach((b) => { if (!b.disc) return; const fx = Math.min(5, 1 + Math.floor(5 * (b.q.numero - 1) / b.nCad)); const m = pos.get(b.disc) || [0, 0, 0, 0, 0]; m[fx - 1]++; pos.set(b.disc, m); });
+  r.posicao = []; pos.forEach((m, d) => { const t = m.reduce((a, c) => a + c, 0); m.forEach((k, i) => k && r.posicao.push({ disciplina_id: d, faixa: i + 1, k, n: t, pct: k / t })); });
+  const fo = new Map(); B.forEach((b) => b.q.forma && fo.set(b.q.forma, (fo.get(b.q.forma) || 0) + 1));
+  const tf = [...fo.values()].reduce((a, c) => a + c, 0); r.forma = [...fo].map(([forma, k]) => ({ forma, k, n: tf, pct: k / tf }));
+  const anoTot = new Map(), anoAss = new Map(); B.forEach((b) => { anoTot.set(b.p.ano, (anoTot.get(b.p.ano) || 0) + 1); if (b.q.assunto_id) { const c = b.q.assunto_id + ':' + b.p.ano; anoAss.set(c, (anoAss.get(c) || 0) + 1); } });
+  r.ano = [...anoAss].map(([c, k]) => { const [a, ano] = c.split(':').map(Number); return { assunto_id: a, ano, k, n: anoTot.get(ano), pct: k / anoTot.get(ano) }; });
+  // W de Kendall: disciplinas presentes em todas as provas do grupo.
+  const media = new Map(); B.forEach((b) => { if (!b.disc) return; const c = b.p.id; const m = media.get(c) || new Map(); const v = m.get(b.disc) || [0, 0]; v[0] += b.q.numero / b.nCad; v[1]++; m.set(b.disc, v); media.set(c, m); });
+  const m = media.size; let comuns = null; media.forEach((mm) => { const s = new Set(mm.keys()); comuns = comuns ? new Set([...comuns].filter((x) => s.has(x))) : s; });
+  comuns = [...(comuns || [])]; const R = new Map(comuns.map((d) => [d, 0]));
+  media.forEach((mm) => { const vals = comuns.map((d) => [d, mm.get(d)[0] / mm.get(d)[1]]); vals.forEach(([d, v]) => R.set(d, R.get(d) + 1 + vals.filter((x) => x[1] < v).length)); });
+  const k = comuns.length, rs = [...R.values()], av = rs.reduce((a, c) => a + c, 0) / (k || 1);
+  const s = rs.reduce((a, c) => a + (c - av) ** 2, 0);
+  r.ordem = { n_provas: m, n_disciplinas: k, w: m >= 2 && k >= 2 ? Math.round(1000 * 12 * s / (m * m * (k ** 3 - k))) / 1000 : null };
+  return r;
+}
+function doServidor(D, trilha, banca) {
+  const g = (x) => x.trilha_id === trilha && (x.banca_id ?? null) === (banca || null);
+  const res = D.est.resumo.find(g);
+  return res && { resumo: res, assunto: D.est.assunto.filter(g).map((x) => ({ ...x, pct: +x.pct, lo: +x.lo, hi: +x.hi })), posicao: D.est.posicao.filter(g).map((x) => ({ ...x, pct: +x.pct })),
+    forma: D.est.forma.filter(g).map((x) => ({ ...x, pct: +x.pct })), ano: D.est.ano.filter(g).map((x) => ({ ...x, pct: +x.pct })), ordem: (() => { const o = D.est.ordem.find(g); return o && { ...o, w: o.w == null ? null : +o.w }; })() };
+}
+
+/* ---------- Estado da tela ---------- */
+const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex: 0,
+  qf: { trilha: 1, banca: 0, orgao: 0, ano: 0, disc: 0, assunto: 0, tipo: '' }, qs: { naoResolvidas: false, errei: false, semAnuladas: true, semDesatualizadas: true, comComentario: false },
+  qi: 0, qa: null, qr: false, qt: 0, aviso: '' };
+let D = null;
+const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
+  ['Estudar', [['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
+  ['Acompanhamento', [['erros', 'Caderno de erros'], ['revisoes', 'Revisões'], ['desempenho', 'Desempenho'], ['historico', 'Histórico']]]];
+const PRONTAS = new Set(['estatistica', 'questoes']);
+const FORMAS = [['lei', 'Letra da lei', 100], ['jurisprudencia', 'Jurisprudência', 68], ['doutrina', 'Doutrina', 40], ['caso', 'Caso prático', 18]];
+
+function temaEscuro() { return local.s.tema === 'escuro' || (local.s.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
+function avisar(t) { E.aviso = t; desenhar(); clearTimeout(avisar.t); avisar.t = setTimeout(() => { E.aviso = ''; desenhar(); }, 3500); }
+
+/* ---------- Telas ---------- */
+function telaEstatistica() {
+  const trilha = D.trilhas.find((t) => t.id === E.et);
+  const bancasTr = [...new Set(D.provas.filter((p) => p.trilha_id === E.et && p.situacao === 'conferida').map((p) => p.banca_id))].sort();
+  const bancaId = bancasTr[E.eb - 1] || 0;
+  const ufs = [...new Set(D.provas.filter((p) => p.trilha_id === E.et && p.situacao === 'conferida').map((p) => D.orgaos.find((o) => o.id === p.orgao_id).uf).filter(Boolean))].sort();
+  const anos = [...new Set(D.provas.map((p) => p.ano))].sort((a, b) => b - a);
+  const filtrado = !!(E.euf || E.eano);
+  const st = filtrado ? calcular(baseConta(D, { trilha: E.et, banca: bancaId, uf: E.euf, anoMin: E.eano })) : (doServidor(D, E.et, bancaId) || calcular([]));
+  const bNome = bancaId ? D.bancas.find((b) => b.id === bancaId).sigla : 'todas as bancas';
+  const cab = `<div class="cab"><div><h1>Estatística das provas</h1><p class="s">O que cada banca mais cobra, onde cobra e como cobra. Os números se refazem a cada prova nova.</p></div><span class="selo a">${filtrado ? 'Contado agora, com o filtro' : 'Conta da noite de ' + new Date(D.rodada.terminada_em).toLocaleDateString('pt-BR')}</span></div>`;
+  const chips = (nome, itens, atual, acao) => `<div class="chips"><span class="r" style="width: 64px">${nome}</span>${itens.map(([v, t]) => `<button type="button" class="chip" aria-pressed="${v === atual}" data-acao="${acao}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+  const filtros = `<section class="cx"><div class="cp" style="gap: 12px">
+    ${chips('Trilha', D.trilhas.map((t) => [t.id, t.nome]), E.et, 'et')}
+    ${chips('Banca', [[0, 'Todas'], ...bancasTr.map((b, i) => [i + 1, D.bancas.find((x) => x.id === b).sigla])], E.eb, 'eb')}
+    <div class="filtros"><label class="campo">A partir de<select data-campo="eano"><option value="0">Todos os anos</option>${anos.map((a) => `<option value="${a}"${a === E.eano ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+    <label class="campo">Estado<select data-campo="euf"><option value="">Todos</option>${ufs.map((u) => `<option${u === E.euf ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+    <label class="campo">Cargo<select disabled><option>${esc(trilha.cargo)}</option></select></label>
+    <label class="campo">Contar<select disabled><option>Só gabarito definitivo</option></select></label></div></div></section>`;
+  const R = st.resumo || { n_provas: 0, n_questoes: 0, n_bancas: 0, n_ufs: 0, conclusiva: false };
+  const nums = `<section aria-label="Resumo" class="nums">${[['Provas', R.n_provas, 'conferidas'], ['Questões', num(R.n_questoes), 'anuladas fora da conta'], ['Bancas', R.n_bancas, bNome], ['Estados', R.n_ufs, R.conclusiva ? 'base conclusiva' : 'menos de 5 provas']].map(([a, b, c]) => `<div><h2 style="font-size: 14px">${a}</h2><b>${b}</b><p class="r">${esc(c)}</p></div>`).join('')}</section>`;
+  if (!R.n_provas) return cab + filtros + nums + `<section class="cx"><p class="vazio">Ainda não há prova conferida nesta trilha. A estatística aparece quando a primeira prova for extraída e conferida.</p></section>`;
+  const assNome = new Map(D.assuntos.map((a) => [a.id, a])), discNome = new Map(D.disciplinas.map((d) => [d.id, d.nome]));
+  const top = st.assunto.slice().sort((a, b) => a.posicao - b.posicao || b.k - a.k).slice(0, 8);
+  const maxK = Math.max(...top.map((a) => a.k), 1); const sel = top[Math.min(E.ex, top.length - 1)];
+  const linhas = top.map((a, i) => { const as = assNome.get(a.assunto_id); return `<button type="button" class="lin linb" aria-pressed="${i === Math.min(E.ex, top.length - 1)}" data-acao="ex" data-v="${i}" title="${a.k} de ${a.n} questões"><span><strong>${esc(as.nome)}</strong><span class="r" style="display: block">${esc(discNome.get(as.disciplina_id))}</span></span><span class="tr"><i style="width: ${Math.round(100 * a.k / maxK)}%"></i></span><span><strong class="n">${pctTxt(a.pct)}</strong> <span class="r">${R.conclusiva ? 'faixa de ' + pctTxt(a.lo, 0) + ' a ' + pctTxt(a.hi, 0) : 'sem conclusão, ' + a.k + ' questões'}</span></span></button>`; }).join('');
+  const discs = D.disciplinas.filter((d) => d.trilha_id === E.et);
+  const mapa = discs.map((d) => { const cel = [1, 2, 3, 4, 5].map((fx) => { const p = st.posicao.find((x) => x.disciplina_id === d.id && x.faixa === fx); const v = p ? Math.round(p.pct * 100) : 0; return `<span class="mc n" style="background: color-mix(in srgb, var(--graf) ${Math.round(v * 0.9)}%, var(--sup2)); color: ${v >= 55 ? 'var(--sobre)' : 'var(--tx)'}" title="${esc(d.nome)}: ${v}% das questões nesta parte">${v ? v + '%' : ''}</span>`; }).join(''); return `<div class="mapa"><span>${esc(d.nome)}</span>${cel}</div>`; }).join('');
+  const w = st.ordem && st.ordem.w;
+  const ordemTxt = w == null ? 'Com menos de 2 provas, não dá para medir se a ordem se repete.' : w >= 0.7 ? 'A ordem das disciplinas se repete bastante de uma prova para outra: dá para usar no plano.' : 'A ordem das disciplinas muda de uma prova para outra. Use com cuidado.';
+  const tend = sel ? st.ano.filter((x) => x.assunto_id === sel.assunto_id) : []; const anosT = [...new Set(st.ano.map((x) => x.ano))].sort();
+  const tv = anosT.map((a) => { const t = tend.find((x) => x.ano === a); return [a, t ? t.pct : 0]; }); const tMax = Math.max(...tv.map((x) => x[1]), 0.0001), tMin = Math.min(...tv.map((x) => x[1]));
+  const colunas = tv.map(([a, v]) => `<div title="${a}: ${pctTxt(v)} das questões"><span class="r n">${pctTxt(v)}</span><i style="height: ${Math.round(15 + 45 * (v - tMin) / ((tMax - tMin) || 1))}%"></i><span class="r">${a}</span></div>`).join('');
+  const formaLinhas = (filtrado || bancaId ? [[bNome, st]] : bancasTr.map((b) => [D.bancas.find((x) => x.id === b).sigla, doServidor(D, E.et, b)])).map(([nome, s2]) => { let x = 0; const segs = FORMAS.map(([f, t, p]) => { const v = (s2.forma.find((z) => z.forma === f) || { pct: 0 }).pct * 100; const g = `<i class="seg" style="left: ${x}%; width: ${v}%; background: color-mix(in srgb, var(--graf) ${p}%, var(--trilho))" title="${t}: ${Math.round(v)}%"></i>`; x += v; return g; }).join(''); const lei = Math.round(100 * (s2.forma.find((z) => z.forma === 'lei') || { pct: 0 }).pct), caso = Math.round(100 * (s2.forma.find((z) => z.forma === 'caso') || { pct: 0 }).pct); return `<div class="lin"><span>${esc(nome)}</span><span class="tr" style="height: 16px">${segs}</span><span class="r">${s2.resumo.n_provas} ${s2.resumo.n_provas === 1 ? 'prova' : 'provas'}: ${lei}% lei, ${caso}% caso</span></div>`; }).join('');
+  const provas = D.provas.filter((p) => p.trilha_id === E.et && (!bancaId || p.banca_id === bancaId) && (!E.euf || D.orgaos.find((o) => o.id === p.orgao_id).uf === E.euf) && (!E.eano || p.ano >= E.eano)).sort((a, b) => b.ano - a.ano);
+  return cab + filtros + nums +
+  `<section class="cx"><div class="cc"><h2>Assuntos mais cobrados: ${esc(bNome)}</h2><span class="r">${num(R.n_questoes)} questões de ${R.n_provas} ${R.n_provas === 1 ? 'prova' : 'provas'}</span></div><div class="cp" style="gap: 2px">${linhas}<p class="r" style="margin-top: 8px">Toque num assunto para ver a tendência por ano. A faixa é onde o número verdadeiro provavelmente está: quanto menos provas, mais larga.</p></div></section>
+  <div class="g2"><section class="cx"><div class="cc"><h2>Onde cada disciplina aparece no caderno</h2><span class="r">${esc(bNome)}</span></div><div class="cp" style="gap: 12px"><div class="mapa"><span class="r">Parte do caderno</span>${['Início', '2º quinto', 'Meio', '4º quinto', 'Fim'].map((f) => `<span class="r" style="text-align: center">${f}</span>`).join('')}</div>${mapa}<p>${ordemTxt}</p><p class="r">Quanto a ordem se repete de uma prova para outra, de 0 a 1: ${w == null ? 'sem base para medir' : String(w).replace('.', ',')}.</p></div></section>
+  <section class="cx"><div class="cc"><h2>Por ano: ${esc(sel ? assNome.get(sel.assunto_id).nome : '-')}</h2><span class="r">parte das questões</span></div><div class="cp"><div class="anos">${colunas}</div></div></section></div>
+  <section class="cx"><div class="cc"><h2>Como cada banca cobra</h2><span class="r">tipo de questão, em parte do total</span></div><div class="cp" style="gap: 8px"><div class="chips" style="gap: 4px 16px">${FORMAS.map(([, t, p]) => `<span class="r" style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--graf) ${p}%, var(--trilho))"></i>${t}</span>`).join('')}</div>${formaLinhas}</div></section>
+  <section class="cx"><div class="cc"><h2>Provas no banco</h2><span class="r">${provas.length} nesta seleção</span></div><div class="rol"><table class="t"><thead><tr><th scope="col">Ano</th><th scope="col">Órgão</th><th scope="col">Estado</th><th scope="col">Banca</th><th scope="col">Formato</th><th scope="col" class="d">Questões</th><th scope="col">Situação</th></tr></thead><tbody>${provas.map((p) => { const o = D.orgaos.find((x) => x.id === p.orgao_id); return `<tr><td class="n">${p.ano}</td><td><strong>${esc(o.nome)}</strong></td><td>${esc(o.uf || 'Nacional')}</td><td>${esc(D.bancas.find((b) => b.id === p.banca_id).sigla)}</td><td>${p.formato === 'certo_errado' ? 'Certo ou errado' : p.formato === 'misto' ? 'Misto' : 'Múltipla escolha'}</td><td class="d n">${p.n_questoes ?? '-'}</td><td><span class="${p.situacao === 'conferida' ? 'selo k' : 'selo'}">${p.situacao === 'conferida' ? 'Conferida' : p.situacao === 'extraida' ? 'Extraída' : 'Listada'}</span></td></tr>`; }).join('')}</tbody></table></div></section>
+  <section class="cx"><div class="cc"><h2>Como os números se atualizam</h2><span class="r">vale para todas as trilhas</span></div><ul class="lista">${['Prova nova entra só com gabarito definitivo e conferência. Até lá, fica fora da conta.', 'Cada questão recebe disciplina e assunto pela árvore da trilha. Assunto fora da árvore abre um aviso, e a árvore pode ganhar ou perder disciplinas.', 'Questão anulada sai da conta. Questão de lei revogada conta no histórico, mas sai do treino.', 'Os números se refazem toda noite. Se a ordem de prioridade mudar, o Planejamento recebe um aviso.', 'Com menos de 5 provas, o número aparece sem conclusão.'].map((t) => `<li class="li"><span class="m">${t}</span></li>`).join('')}</ul></section>`;
+}
+
+function questoesFiltradas() {
+  const f = E.qf, s = E.qs;
+  const prov = new Map(D.provas.map((p) => [p.id, p]));
+  const minhas = new Map(); local.s.respostas.forEach((r) => minhas.set(r.q, r));
+  const comComent = new Set(local.s.comentarios.map((c) => c.q));
+  return D.questoes.filter((q) => { const p = prov.get(q.prova_id); if (!p || p.situacao !== 'conferida') return false;
+    if (f.trilha && p.trilha_id !== f.trilha) return false; if (f.banca && p.banca_id !== f.banca) return false; if (f.orgao && p.orgao_id !== f.orgao) return false;
+    if (f.ano && p.ano < f.ano) return false; if (f.disc && q.disciplina_id !== f.disc) return false; if (f.assunto && q.assunto_id !== f.assunto) return false; if (f.tipo && q.tipo !== f.tipo) return false;
+    if (s.semAnuladas && q.situacao === 'anulada') return false; if (s.semDesatualizadas && q.desatualizada) return false;
+    if (s.naoResolvidas && minhas.has(q.id)) return false; if (s.errei && !(minhas.get(q.id) && !minhas.get(q.id).ok)) return false;
+    if (s.comComentario && !(q.comentario || comComent.has(q.id))) return false; return true; });
+}
+function telaQuestoes() {
+  const lista = questoesFiltradas(); const f = E.qf;
+  const sel = (campo, nome, ops) => `<label class="campo">${nome}<select data-qf="${campo}">${ops.map(([v, t]) => `<option value="${v}"${String(v) === String(f[campo]) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const discsT = D.disciplinas.filter((d) => !f.trilha || d.trilha_id === f.trilha);
+  const filtros = `<section class="cx"><div class="cc"><h2>Filtros</h2><span class="r"><strong class="n">${num(lista.length)}</strong> questões encontradas</span></div><div class="cp" style="gap: 12px"><div class="filtros">
+    ${sel('trilha', 'Trilha', [[0, 'Todas'], ...D.trilhas.map((t) => [t.id, t.nome])])}${sel('banca', 'Banca', [[0, 'Todas'], ...D.bancas.map((b) => [b.id, b.sigla])])}
+    ${sel('orgao', 'Órgão', [[0, 'Todos'], ...D.orgaos.map((o) => [o.id, o.nome])])}${sel('ano', 'A partir de', [[0, 'Todos os anos'], ...[...new Set(D.provas.map((p) => p.ano))].sort((a, b) => b - a).map((a) => [a, a])])}
+    ${sel('disc', 'Disciplina', [[0, 'Todas'], ...discsT.map((d) => [d.id, d.nome])])}${sel('assunto', 'Assunto', [[0, 'Todos'], ...D.assuntos.filter((a) => (!f.disc || a.disciplina_id === f.disc) && discsT.some((d) => d.id === a.disciplina_id)).map((a) => [a.id, a.nome])])}
+    ${sel('tipo', 'Formato', [['', 'Todos'], ['certo_errado', 'Certo ou errado'], ['multipla_escolha', 'Múltipla escolha']])}</div>
+    <div class="chips"><span class="r" style="margin-right: 4px">Situação</span>${[['naoResolvidas', 'Não resolvidas'], ['errei', 'Que errei'], ['semAnuladas', 'Esconder anuladas'], ['semDesatualizadas', 'Esconder desatualizadas'], ['comComentario', 'Com comentário']].map(([k, t]) => `<button type="button" class="chip" aria-pressed="${E.qs[k]}" data-acao="qs" data-v="${k}">${t}</button>`).join('')}</div></div></section>`;
+  let cartao;
+  if (!lista.length) cartao = `<section class="cx"><p class="vazio">Nenhuma questão com esses filtros. Tire um filtro para ver mais.</p></section>`;
+  else {
+    const i = E.qi % lista.length, q = lista[i], p = D.provas.find((x) => x.id === q.prova_id), o = D.orgaos.find((x) => x.id === p.orgao_id), b = D.bancas.find((x) => x.id === p.banca_id);
+    const letras = q.tipo === 'certo_errado' ? ['C', 'E'] : q.alternativas.map((a) => a.letra), textos = q.tipo === 'certo_errado' ? ['Certo', 'Errado'] : q.alternativas.map((a) => a.texto);
+    const minha = local.s.respostas.filter((r) => r.q === q.id);
+    const as = D.assuntos.find((a) => a.id === q.assunto_id), di = D.disciplinas.find((d) => d.id === q.disciplina_id);
+    const alts = letras.map((L, k) => { const cl = 'alt' + (E.qr && L === q.gabarito ? ' k' : E.qr && L === E.qa ? ' e' : ''); const marca = E.qr && L === q.gabarito ? 'Gabarito' : E.qr && L === E.qa ? 'Sua resposta' : ''; return `<button type="button" class="${cl}" aria-pressed="${E.qa === L}" ${E.qr || q.situacao === 'anulada' ? 'disabled' : ''} data-acao="qa" data-v="${esc(L)}"><strong class="n">${esc(L)}</strong><span style="flex: 1">${esc(textos[k])}</span><strong>${marca}</strong></button>`; }).join('');
+    let depois = '';
+    if (E.qr) {
+      const ok = E.qa === q.gabarito, e = D.est.questao_publica.find((x) => x.questao_id === q.id);
+      let dist = `<p class="r">Ainda há menos de 5 respostas de quem usa o Concurso Inicial. A distribuição aparece quando houver 5 ou mais.</p>`;
+      if (e) { const tot = e.n_respostas, d = e.dist || {}; const errL = letras.filter((L) => L !== q.gabarito).sort((x, y) => (d[y] || 0) - (d[x] || 0))[0];
+        dist = `<p class="r">${tot} respostas de quem usa o Concurso Inicial. ${Math.round(100 * e.n_acertos / tot)}% acertaram.</p><div style="margin-top: 8px">${letras.map((L) => { const v = Math.round(100 * (d[L] || 0) / tot); return `<div class="dist"><span class="n">${esc(L)}</span><span class="tr"><i style="width: ${v}%; ${L === q.gabarito ? 'background: var(--ok)' : L === errL && d[L] ? 'background: var(--erro)' : ''}"></i></span><span class="n r d">${v}%</span></div>`; }).join('')}</div>${errL && d[errL] ? `<p class="r" style="margin-top: 8px">A errada mais marcada foi a ${esc(errL)}, com ${Math.round(100 * d[errL] / tot)}%.</p>` : ''}`; }
+      const coments = local.s.comentarios.filter((c) => c.q === q.id);
+      const abas = ['Comentário com fonte', 'Comentários (' + coments.length + ')', 'Seu histórico'];
+      const corpo = E.qt === 0 ? (q.comentario ? `<p>${esc(q.comentario)}</p><p class="r" style="margin-top: 8px">Fonte: ${esc(q.comentario_fonte)}.</p>` : `<p class="s">Esta questão ainda não tem comentário conferido.</p>`)
+        : E.qt === 1 ? `${coments.length ? `<ul>${coments.map((c) => `<li class="li" style="align-items: flex-start"><span class="m"><strong>Você</strong> <span class="r">${new Date(c.em).toLocaleDateString('pt-BR')}</span><span style="display: block">${esc(c.texto)}</span></span></li>`).join('')}</ul>` : '<p class="s">Ninguém comentou ainda.</p>'}<label class="campo" style="margin-top: 12px" for="coment">Seu comentário<textarea id="coment" rows="3" maxlength="4000"></textarea></label><div style="margin-top: 8px"><button type="button" class="b c" data-acao="comentar">Comentar</button></div>`
+        : `<p>${minha.length > 1 ? 'Você já respondeu esta questão ' + minha.length + ' vezes. Acertos: ' + minha.filter((r) => r.ok).length + '.' : 'Primeira vez que você resolve esta questão.'}</p>`;
+      depois = `<div style="padding: 12px 16px; background: var(--sup2); border-radius: 2px" role="status"><strong>${ok ? 'Você acertou.' : 'Você errou.'}</strong> <span class="s">Gabarito definitivo: ${esc(q.tipo === 'certo_errado' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : q.gabarito)}.</span></div>
+        <div><h3>Como responderam</h3>${dist}</div>
+        <div><div class="chips">${abas.map((t, k) => `<button type="button" class="chip" aria-pressed="${E.qt === k}" data-acao="qt" data-v="${k}">${t}</button>`).join('')}</div><div style="margin-top: 12px">${corpo}</div></div>
+        <div class="chips" style="gap: 8px"><button type="button" class="b" data-acao="breve">Criar card</button><button type="button" class="b" data-acao="caderno">Salvar em caderno</button><button type="button" class="b" data-acao="breve">Avisar problema</button><span style="flex: 1"></span><button type="button" class="b p" data-acao="prox">Próxima questão</button></div>
+        <p class="r">${ok ? 'Acerto registrado neste navegador.' : 'Errada: a questão aparece no filtro Que errei.'}</p>`;
+    }
+    cartao = `<section class="cx"><div class="cc"><div class="chips"><span class="selo">${esc(b.sigla)}</span><span class="selo">${esc(o.nome)} ${p.ano}</span><span class="selo">${esc(p.cargo)}</span><span class="selo">Questão ${q.numero}</span>${q.situacao === 'anulada' ? '<span class="selo a">Anulada</span>' : ''}${q.desatualizada ? '<span class="selo a">Desatualizada</span>' : ''}</div><span class="r">Questão ${i + 1} de ${num(lista.length)}</span></div><div class="cp">
+      <p class="r">${esc(di ? di.nome : '')}${as ? ': ' + esc(as.nome) : ''}</p><p style="font-size: 16px; line-height: 26px; max-width: 76ch">${esc(q.enunciado)}</p>
+      <div style="display: flex; flex-direction: column; gap: 8px">${alts}</div>
+      ${E.qr ? depois : `<div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><button type="button" class="b" data-acao="prox">Pular</button><button type="button" class="b p" ${E.qa == null ? 'disabled' : ''} data-acao="responder">Responder</button></div>`}</div></section>`;
+  }
+  const cad = local.s.cadernos.map((c) => { const rs = c.questoes.map((id) => local.s.respostas.filter((r) => r.q === id).slice(-1)[0]).filter(Boolean); return `<li class="li"><span class="m"><strong>${esc(c.nome)}</strong><span class="r" style="display: block">${c.questoes.length} questões, ${rs.length} resolvidas</span></span><span class="n">${rs.length ? Math.round(100 * rs.filter((r) => r.ok).length / rs.length) + '%' : '-'}</span></li>`; }).join('');
+  const erradas = new Set(local.s.respostas.filter((r) => !r.ok).map((r) => r.q)).size;
+  return `<div class="cab"><div><h1>Questões e provas</h1><p class="s">Filtre, resolva e veja na hora o gabarito, o comentário com fonte e como os outros responderam.</p></div></div>${filtros}
+  <div class="g2">${cartao}<div class="col"><section class="cx"><div class="cc"><h2>Seus cadernos</h2></div><ul class="lista"><li class="li"><span class="m"><strong>Erradas</strong><span class="r" style="display: block">montado sozinho</span></span><span class="n">${erradas}</span></li>${cad}</ul></section>
+  <section class="cx"><div class="cc"><h2>Simulado</h2></div><div class="cp"><p>Monte uma prova no formato da banca: número de questões, tempo e regra de nota.</p><div><button type="button" class="b" data-acao="breve">Montar simulado</button></div></div></section></div></div>`;
+}
+
+function desenhar() {
+  const app = $('#app'); if (!D) return;
+  app.className = 'ci' + (temaEscuro() ? ' esc' : '');
+  const grupos = MENU.map(([g, itens]) => `<div class="grupo" style="padding-bottom: 16px"><span>${g}</span>${itens.map(([id, nome]) => `<button type="button" class="mi" ${E.tela === id ? 'aria-current="page"' : ''} ${PRONTAS.has(id) ? '' : 'disabled'} data-acao="ir" data-v="${id}"><span>${nome}</span><small style="flex: none; margin-left: 8px">${PRONTAS.has(id) ? '' : 'no mockup'}</small></button>`).join('')}</div>`).join('');
+  const main = E.tela === 'questoes' ? telaQuestoes() : telaEstatistica();
+  const foco = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.qf || document.activeElement.dataset.campo) : null;
+  app.innerHTML = `<div class="casca"><div class="menu"><div class="marca"><span style="display: flex; align-items: center; gap: 10px"><img src="assets/icone.svg" width="24" height="24" alt="">Concurso Inicial</span><button type="button" class="b c so" style="background: transparent; color: #ededea; border-color: #5c5c58" aria-expanded="${E.menu}" data-acao="menu">Menu</button></div><nav aria-label="Menu do Concurso Inicial" class="${E.menu ? 'ab' : ''}">${grupos}</nav></div>
+  <div><div class="topo"><div class="chips"><strong>Concurso Inicial</strong><span class="r">versão ${VERSAO}</span></div><div class="chips">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']].map(([v, t]) => `<button type="button" class="chip" aria-pressed="${local.s.tema === v}" data-acao="tema" data-v="${v}">${t}</button>`).join('')}</div></div>
+  <div class="faixa-lab" role="note"><strong>Laboratório.</strong><span>${esc(D.aviso)} Bancas e provas são de teste; a árvore de assuntos é a de Delegado.</span></div>
+  <main class="pag">${main}</main></div></div>${E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''}`;
+  if (foco) { const el = app.querySelector(`[data-qf="${foco}"],[data-campo="${foco}"]`); if (el) el.focus(); }
+}
+
+/* ---------- Ações ---------- */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-acao]'); if (!el || el.disabled) return;
+  const a = el.dataset.acao, v = el.dataset.v;
+  if (a === 'ir') { E.tela = v; E.menu = false; }
+  else if (a === 'menu') E.menu = !E.menu;
+  else if (a === 'tema') { local.s.tema = v; local.salvar(); }
+  else if (a === 'et') { E.et = +v; E.eb = 0; E.ex = 0; E.euf = ''; }
+  else if (a === 'eb') { E.eb = +v; E.ex = 0; }
+  else if (a === 'ex') E.ex = +v;
+  else if (a === 'qs') { E.qs[v] = !E.qs[v]; E.qi = 0; E.qa = null; E.qr = false; }
+  else if (a === 'qa') E.qa = v;
+  else if (a === 'responder') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.respostas.push({ q: q.id, r: E.qa, ok: E.qa === q.gabarito, em: new Date().toISOString() }); local.salvar(); E.qr = true; E.qt = 0; }
+  else if (a === 'prox') { E.qi++; E.qa = null; E.qr = false; E.qt = 0; }
+  else if (a === 'qt') E.qt = +v;
+  else if (a === 'comentar') { const t = ($('#coment') || {}).value; if (!t || !t.trim()) return avisar('Escreva o comentário antes.'); const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.comentarios.push({ q: q.id, texto: t.trim(), em: new Date().toISOString() }); local.salvar(); }
+  else if (a === 'caderno') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; const c = local.s.cadernos[0]; if (!c.questoes.includes(q.id)) c.questoes.push(q.id); local.salvar(); return avisar('Questão salva em ' + c.nome + '.'); }
+  else if (a === 'breve') return avisar('Esta função entra numa próxima etapa.');
+  desenhar();
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (el.dataset.campo) { E[el.dataset.campo] = el.dataset.campo === 'eano' ? +el.value : el.value; E.ex = 0; }
+  else if (el.dataset.qf) { const k = el.dataset.qf; E.qf[k] = k === 'tipo' ? el.value : +el.value; if (k === 'disc' || k === 'trilha') E.qf.assunto = 0; if (k === 'trilha') E.qf.disc = 0; E.qi = 0; E.qa = null; E.qr = false; }
+  else return;
+  desenhar();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => local.s.tema === 'auto' && desenhar());
+
+window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, get D() { return D; } };
+fetch('lab/dados-lab.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { D = j; desenhar(); })
+  .catch(() => { $('#app').innerHTML = '<p style="padding:32px">Não consegui abrir os dados do laboratório (lab/dados-lab.json).</p>'; });
+</script>
+</body>
+</html>

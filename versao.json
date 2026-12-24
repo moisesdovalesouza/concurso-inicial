@@ -1,0 +1,8 @@
+{
+ "version": "0.1.0-lab",
+ "date": "2026-12-24",
+ "notes": [
+  "Primeira versão de laboratório: telas de Estatística das provas e de Questões e provas, no desenho aprovado do mockup, lendo dados fictícios gerados pela conta noturna de verdade",
+  "Banco proposto (tabelas concurso_) e conta noturna da estatística, testados num Postgres de laboratório. Nada aplicado no Supabase"
+ ]
+}

@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+testes/saida/
+dados/
+*.pdf

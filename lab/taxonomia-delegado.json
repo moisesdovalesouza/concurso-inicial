@@ -1,0 +1,370 @@
+{
+ "formato": "concurso-inicial.taxonomia.rascunho.v0",
+ "trilha": "Delegado de Polícia",
+ "base": "plano de estudos Lucas Petry, Delegado Extensivo, foco PC-CE",
+ "disciplinas": [
+  {
+   "disciplina": "Direito Administrativo",
+   "assuntos": [
+    {
+     "nome": "Estado, governo e Administração Pública; conceito, fontes e princípios",
+     "importante": false
+    },
+    {
+     "nome": "Administração direta e indireta; órgãos públicos",
+     "importante": false
+    },
+    {
+     "nome": "Poderes e deveres da Administração; abuso de poder; poder de polícia",
+     "importante": true
+    },
+    {
+     "nome": "Atos administrativos",
+     "importante": false
+    },
+    {
+     "nome": "Improbidade administrativa (Lei 8.429 de 1992) e Lei Anticorrupção (Lei 12.846 de 2013)",
+     "importante": true
+    },
+    {
+     "nome": "Responsabilidade civil do Estado",
+     "importante": true
+    },
+    {
+     "nome": "Controle administrativo, legislativo e judicial",
+     "importante": false
+    },
+    {
+     "nome": "Serviços públicos",
+     "importante": false
+    },
+    {
+     "nome": "Licitações e contratos administrativos (Lei 14.133 de 2021)",
+     "importante": false
+    },
+    {
+     "nome": "Consórcios públicos e terceiro setor",
+     "importante": false
+    },
+    {
+     "nome": "Agentes públicos e disposições constitucionais",
+     "importante": false
+    },
+    {
+     "nome": "Processo administrativo e processo administrativo disciplinar",
+     "importante": false
+    },
+    {
+     "nome": "Bens públicos",
+     "importante": false
+    },
+    {
+     "nome": "Intervenção do Estado na propriedade e no domínio econômico",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Direito Civil",
+   "assuntos": [
+    {
+     "nome": "LINDB: vigência, aplicação, interpretação e conflito de leis",
+     "importante": false
+    },
+    {
+     "nome": "Pessoas naturais e direitos da personalidade",
+     "importante": false
+    },
+    {
+     "nome": "Pessoas jurídicas, domicílio e bens",
+     "importante": false
+    },
+    {
+     "nome": "Negócio jurídico",
+     "importante": false
+    },
+    {
+     "nome": "Atos lícitos e ilícitos, prescrição, decadência e provas",
+     "importante": false
+    },
+    {
+     "nome": "Atos unilaterais e responsabilidade civil",
+     "importante": false
+    },
+    {
+     "nome": "Posse, propriedade e direitos reais",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Direito Constitucional",
+   "assuntos": [
+    {
+     "nome": "Teoria da Constituição, interpretação e eficácia das normas",
+     "importante": false
+    },
+    {
+     "nome": "Poder constituinte, reforma e revisão",
+     "importante": false
+    },
+    {
+     "nome": "Controle de constitucionalidade",
+     "importante": false
+    },
+    {
+     "nome": "Direitos e garantias individuais, coletivos e sociais",
+     "importante": false
+    },
+    {
+     "nome": "Nacionalidade, direitos políticos e partidos",
+     "importante": false
+    },
+    {
+     "nome": "Organização política e administrativa do Estado",
+     "importante": false
+    },
+    {
+     "nome": "Poder Legislativo e processo legislativo",
+     "importante": true
+    },
+    {
+     "nome": "Poder Executivo",
+     "importante": false
+    },
+    {
+     "nome": "Poder Judiciário e funções essenciais à Justiça",
+     "importante": false
+    },
+    {
+     "nome": "Estado de defesa, estado de sítio, segurança pública e Polícia Civil",
+     "importante": false
+    },
+    {
+     "nome": "Ordem social",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Direito Penal",
+   "assuntos": [
+    {
+     "nome": "Conceito, fontes e princípios",
+     "importante": false
+    },
+    {
+     "nome": "Lei penal no tempo e no espaço, imunidades e conflito aparente de normas",
+     "importante": false
+    },
+    {
+     "nome": "Teoria do crime: tipicidade, conduta, resultado, nexo e imputação objetiva",
+     "importante": false
+    },
+    {
+     "nome": "Dolo, culpa, tentativa, desistência, arrependimento e ilicitude",
+     "importante": false
+    },
+    {
+     "nome": "Culpabilidade e excludentes",
+     "importante": true
+    },
+    {
+     "nome": "Erro de tipo e erro de proibição",
+     "importante": false
+    },
+    {
+     "nome": "Concurso de pessoas",
+     "importante": true
+    },
+    {
+     "nome": "Penas, medidas de segurança e extinção da punibilidade",
+     "importante": false
+    },
+    {
+     "nome": "Concurso de crimes e efeitos da condenação",
+     "importante": false
+    },
+    {
+     "nome": "Crimes contra a pessoa",
+     "importante": true
+    },
+    {
+     "nome": "Crimes contra o patrimônio",
+     "importante": true
+    },
+    {
+     "nome": "Crimes contra a dignidade sexual",
+     "importante": true
+    },
+    {
+     "nome": "Crimes contra a paz pública e a fé pública",
+     "importante": false
+    },
+    {
+     "nome": "Crimes contra a administração pública",
+     "importante": true
+    },
+    {
+     "nome": "Crimes contra o Estado Democrático de Direito",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Direito Processual Penal",
+   "assuntos": [
+    {
+     "nome": "Inquérito policial",
+     "importante": true
+    },
+    {
+     "nome": "Conceito, sistemas processuais e aplicação da lei processual",
+     "importante": false
+    },
+    {
+     "nome": "Ação penal e ação civil ex delicto",
+     "importante": false
+    },
+    {
+     "nome": "Jurisdição e competência",
+     "importante": false
+    },
+    {
+     "nome": "Provas",
+     "importante": false
+    },
+    {
+     "nome": "Prisão, medidas cautelares e liberdade provisória",
+     "importante": false
+    },
+    {
+     "nome": "Questões e processos incidentes",
+     "importante": false
+    },
+    {
+     "nome": "Sujeitos processuais, citações, intimações e sentença",
+     "importante": false
+    },
+    {
+     "nome": "Nulidades",
+     "importante": false
+    },
+    {
+     "nome": "Processo e procedimento",
+     "importante": false
+    },
+    {
+     "nome": "Recursos",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Legislação Penal Especial",
+   "assuntos": [
+    {
+     "nome": "Maria da Penha (Lei 11.340 de 2006)",
+     "importante": false
+    },
+    {
+     "nome": "Drogas (Lei 11.343 de 2006)",
+     "importante": true
+    },
+    {
+     "nome": "Crimes hediondos (Lei 8.072 de 1990) e prisão temporária (Lei 7.960 de 1989)",
+     "importante": false
+    },
+    {
+     "nome": "Juizados especiais (Lei 9.099 de 1995)",
+     "importante": false
+    },
+    {
+     "nome": "Tortura (Lei 9.455 de 1997)",
+     "importante": false
+    },
+    {
+     "nome": "Estatuto do Desarmamento (Lei 10.826 de 2003)",
+     "importante": true
+    },
+    {
+     "nome": "Execução penal (Lei 7.210 de 1984)",
+     "importante": false
+    },
+    {
+     "nome": "Código de Trânsito (Lei 9.503 de 1997)",
+     "importante": false
+    },
+    {
+     "nome": "Interceptação telefônica (Lei 9.296 de 1996)",
+     "importante": false
+    },
+    {
+     "nome": "Abuso de autoridade (Lei 13.869 de 2019)",
+     "importante": false
+    },
+    {
+     "nome": "Organização criminosa (Lei 12.850 de 2013)",
+     "importante": false
+    },
+    {
+     "nome": "Lavagem de dinheiro (Lei 9.613 de 1998)",
+     "importante": false
+    },
+    {
+     "nome": "Crimes ambientais (Lei 9.605 de 1998)",
+     "importante": true
+    },
+    {
+     "nome": "Ordem tributária e econômica (Leis 8.137 de 1990 e 8.176 de 1991)",
+     "importante": true
+    },
+    {
+     "nome": "Investigação criminal pelo delegado (Lei 12.830 de 2013) e proteção a testemunhas (Lei 9.807 de 1999)",
+     "importante": false
+    },
+    {
+     "nome": "Identificação criminal (Lei 12.037 de 2009) e ECA (Lei 8.069 de 1990)",
+     "importante": false
+    }
+   ]
+  },
+  {
+   "disciplina": "Medicina Legal",
+   "assuntos": [
+    {
+     "nome": "Conceitos, perícias e documentos médico-legais",
+     "importante": false
+    },
+    {
+     "nome": "Identidade e identificação",
+     "importante": false
+    },
+    {
+     "nome": "Traumatologia: lesões por ação contundente, arma branca e arma de fogo",
+     "importante": false
+    },
+    {
+     "nome": "Lesões por ação térmica, elétrica e química; asfixias",
+     "importante": false
+    },
+    {
+     "nome": "Tanatologia: morte, fenômenos cadavéricos e cronotanatognose",
+     "importante": false
+    },
+    {
+     "nome": "Toxicomanias e embriaguez",
+     "importante": false
+    },
+    {
+     "nome": "Psicologia e psicopatologia forenses",
+     "importante": false
+    },
+    {
+     "nome": "Sexologia forense, aborto e infanticídio",
+     "importante": false
+    }
+   ]
+  }
+ ]
+}
