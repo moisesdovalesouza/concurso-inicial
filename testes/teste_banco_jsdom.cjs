@@ -34,7 +34,7 @@ function abrir(vazia, depois) {
       range: async (a, b) => { const r = roda(); return { data: r.data.slice(a, b + 1), error: null }; },
       single: async () => roda(), then(res, rej) { return Promise.resolve(roda()).then(res, rej); } };
     return q; };
-  const fake = { auth: { getSession: async () => ({ data: { session: { user: { id: 'eu', user_metadata: { full_name: 'Teste' } } } } }), signOut: async () => ({}), signInWithOAuth: async () => ({}) },
+  const fake = { auth: { getSession: async () => ({ data: { session: { user: { id: 'eu', user_metadata: { full_name: 'Teste', concurso_apresentado: true } } } } }), signOut: async () => ({}), signInWithOAuth: async () => ({}) },
     from: (tab) => consulta(tab) };
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://lab.local/', beforeParse(w) {
     w.supabase = { createClient: () => fake };

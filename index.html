@@ -41,6 +41,18 @@ body{margin:0}
 .ci select:focus-visible,.ci .chip:focus-visible,.ci .b:focus-visible,.ci .alt:focus-visible,.ci .mi:focus-visible,.ci .linb:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
 @media (max-width:900px){.ci .faixa-lab{padding:8px 16px}}
 
+.ci .apr{min-height:100vh;display:flex;flex-direction:column}.ci .apr>.topo{justify-content:space-between}
+.ci .apr .pag{max-width:880px;width:100%;margin:0 auto;padding:40px 32px;gap:24px}
+.ci .kick{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--aten)}
+.ci .trilho4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ci .trilho4>div{display:flex;flex-direction:column;gap:6px}.ci .trilho4 i{display:block;height:4px;background:var(--trilho);border-radius:1px}.ci .trilho4 .on i{background:var(--marca)}.ci .trilho4 .on span{color:var(--tx)}
+.ci .grade{display:grid;gap:1px;background:var(--borda);border:1px solid var(--borda);border-radius:4px;overflow:hidden}.ci .grade>*{background:var(--sup);padding:16px;display:flex;flex-direction:column;gap:6px}.ci .grade.g2c{grid-template-columns:repeat(2,minmax(0,1fr))}.ci .grade.g3c{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ci .opc{border:0;border-left:2px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}.ci .opc[aria-pressed=true]{border-left-color:var(--marca);background:var(--suave)}
+.ci .lin2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ci .rod{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:24px;border-top:1px solid var(--borda)}
+.ci .chave{width:40px;height:22px;border-radius:2px;border:1px solid var(--borda);background:var(--sup2);position:relative;cursor:pointer;padding:0;flex:none}.ci .chave>i{position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--tx2);border-radius:1px;pointer-events:none}.ci .chave[aria-checked=true]{background:var(--marca);border-color:var(--marca)}.ci .chave[aria-checked=true]>i{left:20px;background:var(--sobre)}
+.ci .num{width:28px;height:28px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--marca);color:var(--aten);border-radius:2px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.ci .pas{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border:0;border-top:1px solid var(--borda);background:none;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}.ci .pas:first-child{border-top:0}.ci .pas[aria-pressed=true]{background:var(--suave)}
+@container (max-width: 720px){.ci .grade.g2c,.ci .grade.g3c,.ci .ap2{grid-template-columns:minmax(0,1fr)}.ci .apr .pag{padding:24px 16px}}
 </style>
 </head>
 <body>
@@ -51,7 +63,7 @@ body{margin:0}
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.4.2';
+const VERSAO = '0.5.0';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -132,8 +144,8 @@ const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex
 let D = null;
 const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
   ['Estudar', [['cronograma', 'Cronograma de hoje'], ['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
-  ['Acompanhamento', [['erros', 'Caderno de erros'], ['revisoes', 'Revisões'], ['desempenho', 'Desempenho'], ['historico', 'Histórico']]]];
-const PRONTAS = new Set(['estatistica', 'questoes', 'cronograma']);
+  ['Acompanhamento', [['erros', 'Caderno de erros'], ['revisoes', 'Revisões'], ['desempenho', 'Desempenho'], ['historico', 'Histórico']]], ['Ajuda', [['ajuda', 'Apresentação']]]];
+const PRONTAS = new Set(['estatistica', 'questoes', 'cronograma', 'ajuda']);
 const FORMAS = [['lei', 'Letra da lei', 100], ['jurisprudencia', 'Jurisprudência', 68], ['doutrina', 'Doutrina', 40], ['caso', 'Caso prático', 18]];
 
 function temaEscuro() { return local.s.tema === 'escuro' || (local.s.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -272,7 +284,7 @@ function telaQuestoes() {
 
 function telaEntrada() {
   return `<div class="pag" style="max-width: 560px; min-height: 100vh; justify-content: center"><section class="cx"><div class="cp"><div style="display: flex; align-items: center; gap: 12px"><img src="assets/icone.svg" width="40" height="40" alt=""><h1>Concurso Inicial</h1></div>
-    <p>Entre com a mesma conta Google do Pacote Inicial. Suas respostas, comentários e cadernos ficam guardados na sua conta.</p>
+    <p>Entre com a mesma conta Google do Termo Inicial e da Agenda Inicial. Suas respostas, comentários e cadernos ficam guardados na sua conta.</p><p class="s">Depois desse primeiro login, o Concurso abre direto. Se você já entrou na Agenda Inicial neste navegador, ele usa o mesmo login.</p>
     <div class="chips" style="gap: 8px"><button type="button" class="b p" data-acao="entrar">Entrar com o Google</button><button type="button" class="b" data-acao="lab">Ver o laboratório</button></div>
     <p class="r">O laboratório usa dados fictícios e guarda tudo só neste navegador.${AMB === 'homolog' ? ' Ambiente de homologação.' : ''}</p></div></section></div>`;
 }
@@ -281,6 +293,7 @@ function desenhar() {
   if (MODO === 'entrada') { app.className = 'ci' + (temaEscuro() ? ' esc' : ''); app.innerHTML = telaEntrada() + (E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''); return; }
   if (!D) return;
   app.className = 'ci' + (temaEscuro() ? ' esc' : '');
+  if (E.ap) { app.innerHTML = telaApresentacao() + (E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''); return; }
   const grupos = MENU.map(([g, itens]) => `<div class="grupo" style="padding-bottom: 16px"><span>${g}</span>${itens.map(([id, nome]) => `<button type="button" class="mi" ${E.tela === id ? 'aria-current="page"' : ''} ${PRONTAS.has(id) ? '' : 'disabled'} data-acao="ir" data-v="${id}"><span>${nome}</span><small style="flex: none; margin-left: 8px">${PRONTAS.has(id) ? '' : 'no mockup'}</small></button>`).join('')}</div>`).join('');
   const main = E.tela === 'questoes' ? telaQuestoes() : E.tela === 'cronograma' ? telaCronograma() : telaEstatistica();
   const foco = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.qf || document.activeElement.dataset.campo) : null;
@@ -431,11 +444,59 @@ function telaCronograma() {
     <p class="r" style="padding: 0 16px 12px">Plano: ${hm(pl.minutos_semana)} por semana, ${pl.dias.slice().sort().map((d) => DIAS_NOME[d]).join(', ')}${pl.hora ? ', às ' + esc(pl.hora) : ''}.</p></section>`;
 }
 
+/* ---------- Primeiro acesso: apresentação (pedido do Moisés, 24/12/2026) ---------- */
+// Aparece uma vez por conta (marca em user_metadata.concurso_apresentado) e reabre em Ajuda, no menu.
+const AP_FER = { estatistica: 'O que mais cai em cada assunto e a prioridade de estudo.', questoes: 'Provas reais por banca, ano e assunto, com gabarito oficial.', cronograma: 'Os blocos de estudo do dia, com horas e assuntos.', plano: 'Ciclos de estudo pelas horas da semana.', cards: 'Revisão por cartões com nota de confiança.', erros: 'As questões que você errou, para revisar.' };
+const AP_TUT = [['Escolha a prova', 'Em Questões e provas, filtre pela trilha e abra uma prova.'], ['Responda e confira', 'Marque a resposta e veja o gabarito oficial na hora. Ela entra no seu acerto.'], ['Siga a prioridade', 'Em Estatística das provas, veja os assuntos que mais caem e comece por eles.']];
+function apresentar() { E.ap = { passo: 1, tut: 0 }; E.menu = false; }
+function concluirApresentacao(tela) {
+  E.ap = null; if (tela) E.tela = tela;
+  if (usuario) { usuario.user_metadata = { ...(usuario.user_metadata || {}), concurso_apresentado: true, concurso_trilha: E.et };
+    if (MODO === 'banco' && sb) sb.auth.updateUser({ data: { concurso_apresentado: true, concurso_trilha: E.et } }).then((r) => { if (r && r.error) avisar('Não consegui guardar que a apresentação foi vista.'); }).catch(() => {}); }
+  else { local.s.apresentado = true; local.salvar(); }
+}
+function telaApresentacao() {
+  const p = E.ap.passo, nomes = ['Boas-vindas', 'Ferramentas', 'Pacote Inicial', 'Como usar'];
+  const trilho = `<section class="trilho4" aria-label="Passos da apresentação">${nomes.map((n, k) => `<div class="${k + 1 <= p ? 'on' : ''}"><i></i><span class="r">${n}</span></div>`).join('')}</section>`;
+  const cab = (t, txt) => `<div><p class="kick">Passo ${p} de 4</p><h1>${t}</h1><p class="s" style="max-width: 68ch; margin-top: 8px">${txt}</p></div>`;
+  let corpo = '';
+  if (p === 1) {
+    const tr = D.trilhas.map((t) => { const pv = D.provas.filter((x) => x.trilha_id === t.id && x.situacao === 'conferida'), ids = new Set(pv.map((x) => x.id)), nq = D.questoes.filter((q) => ids.has(q.prova_id)).length, on = E.et === t.id;
+      return `<button type="button" class="opc" aria-pressed="${on}" data-acao="ap-trilha" data-v="${t.id}"><div class="lin2"><h2>${esc(t.nome)}</h2><span class="selo${on ? ' a' : ''}">${on ? 'Escolhida' : 'Escolher'}</span></div><p class="r n">${pv.length ? pv.length + (pv.length === 1 ? ' prova, ' : ' provas, ') + nq + ' questões' : 'provas em preparação'}</p></button>`; }).join('');
+    corpo = cab('Bem-vindo ao Concurso Inicial', 'Uma plataforma de estudos feita a partir de provas reais: você resolve questões das bancas, vê o que mais cai em cada assunto e organiza o estudo pelo que pesa na sua prova.')
+      + `<div><h2>Qual é a sua trilha?</h2><p class="s">Dá para trocar depois, nas telas de estatística e de questões.</p></div><div class="grade g2c">${tr}</div>`;
+  } else if (p === 2) {
+    const fer = Object.keys(AP_FER).map((id) => { const nome = MENU.flatMap((g) => g[1]).find((i) => i[0] === id)[1], ar = PRONTAS.has(id);
+      return `<div><div class="lin2"><h2>${nome}</h2><span class="selo${ar ? ' k' : ''}">${ar ? 'No ar' : 'Em construção'}</span></div><p class="s">${AP_FER[id]}</p></div>`; }).join('');
+    corpo = cab('As ferramentas', 'As marcadas como no ar já funcionam com dados reais. As outras aparecem no menu e entram aos poucos.') + `<div class="grade g3c">${fer}</div>`;
+  } else if (p === 3) {
+    const pl = local.s.plano, lig = pl ? !!pl.na_agenda : !!E.cr.agenda;
+    corpo = cab('O Pacote Inicial', 'Termo, Agenda e Concurso usam a mesma conta. Cada um funciona sozinho: você só liga um ao outro se quiser.')
+      + `<div class="grade g3c"><div><div class="lin2"><h2>Termo Inicial</h2><span class="selo">Advocacia</span></div><p class="s">Processos, prazos e documentos do escritório.</p></div><div><div class="lin2"><h2>Agenda Inicial</h2><span class="selo">Opcional</span></div><p class="s">Compromissos do dia. Pode receber a agenda de estudos do Concurso.</p></div><div style="background: var(--suave)"><div class="lin2"><h2>Concurso Inicial</h2><span class="selo a">Você está aqui</span></div><p class="s">Estudo para concurso com provas reais.</p></div></div>
+      <section class="cx"><div class="cp" style="flex-direction: row; align-items: flex-start; gap: 16px"><button type="button" class="chave" role="switch" aria-checked="${lig}" aria-label="Ligar a agenda de estudos na Agenda Inicial" data-acao="ap-agenda"><i></i></button><div><h2>Ligar a agenda de estudos na Agenda Inicial</h2><p class="s">${lig ? 'Ligado. Seus blocos de estudo aparecem na Agenda Inicial, na agenda Estudos. Dá para desligar quando quiser, no Cronograma de hoje.' : 'Desligado. O Concurso funciona normalmente sem a Agenda. Você pode ligar agora ou depois, no Cronograma de hoje.'}${pl ? '' : ' Vale para o plano que você montar.'}</p></div></div></section>`;
+  } else {
+    const t = E.ap.tut;
+    const ex = [['Questões e provas', 'Escolha a trilha, a banca e o ano. As provas conferidas aparecem com o gabarito oficial.'], ['Depois de responder', 'O gabarito aparece na hora, com o texto base acima do enunciado quando a prova tiver.'], ['Estatística das provas', 'A tabela de prioridade junta o quanto o assunto cai com o seu acerto nele.']][t];
+    corpo = cab('Como usar, em três passos', 'Um caminho curto para a primeira sessão.')
+      + `<div class="ap2" style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start"><div class="cx">${AP_TUT.map(([n, d], k) => `<button type="button" class="pas" aria-pressed="${k === t}" data-acao="ap-tut" data-v="${k}"><span class="num">${k + 1}</span><span><strong style="display: block">${n}</strong><span class="s">${d}</span></span></button>`).join('')}</div>
+      <section class="cx"><div class="cp"><p class="r">Onde fica</p><h2>${ex[0]}</h2><p class="s">${ex[1]}</p></div></section></div>
+      <div class="cx" style="background: var(--sup2)"><div class="cp"><p class="s">Para rever esta apresentação, abra Ajuda no fim do menu.</p></div></div>`;
+  }
+  return `<div class="apr"><div class="topo"><span style="display: flex; align-items: center; gap: 10px; font-weight: 600"><img src="assets/icone.svg" width="24" height="24" alt="">Concurso Inicial</span>${usuario ? `<span class="r">${esc(nomeUsuario())}</span>` : ''}</div>
+    <main class="pag">${trilho}${corpo}<div class="rod"><button type="button" class="b" style="border-color: transparent; background: none; color: var(--tx2)" data-acao="ap-pular">${p === 4 ? 'Ver depois' : 'Pular apresentação'}</button><div class="chips" style="gap: 8px"><button type="button" class="b" data-acao="ap-voltar" ${p === 1 ? 'disabled' : ''}>Voltar</button><button type="button" class="b p" data-acao="ap-avancar">${p === 4 ? 'Ir para a primeira questão' : 'Próximo'}</button></div></div></main></div>`;
+}
+
 /* ---------- Ações ---------- */
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-acao]'); if (!el || el.disabled) return;
   const a = el.dataset.acao, v = el.dataset.v;
-  if (a === 'ir') { E.tela = v; E.menu = false; }
+  if (a === 'ir') { if (v === 'ajuda') apresentar(); else { E.tela = v; E.menu = false; } }
+  else if (a === 'ap-trilha') { E.et = +v; E.qf.trilha = +v; E.cr.trilha = +v; E.eb = 0; E.ex = 0; }
+  else if (a === 'ap-agenda') { const pl = local.s.plano; if (pl) { pl.na_agenda = !pl.na_agenda; local.salvar(); if (MODO === 'banco') crSync(() => sb.from('concurso_plano').update({ na_agenda: pl.na_agenda }).eq('id', pl.id)); } else E.cr.agenda = !E.cr.agenda; }
+  else if (a === 'ap-tut') E.ap.tut = +v;
+  else if (a === 'ap-voltar') E.ap.passo = Math.max(1, E.ap.passo - 1);
+  else if (a === 'ap-avancar') { if (E.ap.passo >= 4) concluirApresentacao(baseVazia ? 'cronograma' : 'questoes'); else E.ap.passo++; }
+  else if (a === 'ap-pular') concluirApresentacao();
   else if (a === 'menu') E.menu = !E.menu;
   else if (a === 'tema') { local.s.tema = v; local.salvar(); }
   else if (a === 'et') { E.et = +v; E.eb = 0; E.ex = 0; E.euf = ''; }
@@ -543,7 +604,10 @@ async function iniciar() {
   try {
     const { dados, meus } = await carregarBanco();
     let cr = { plano: null, blocos: [] }; try { cr = await carregarCronograma(); } catch (e) { avisar('Não consegui ler o cronograma.'); }
-    D = dados; local.trocar({ ...meus, ...cr }); MODO = 'banco'; baseVazia = !dados.provas.some((p) => p.situacao === 'conferida'); if (baseVazia) E.tela = 'cronograma'; desenhar();
+    D = dados; local.trocar({ ...meus, ...cr }); MODO = 'banco'; baseVazia = !dados.provas.some((p) => p.situacao === 'conferida'); if (baseVazia) E.tela = 'cronograma';
+    const um = usuario.user_metadata || {}; if (um.concurso_trilha && dados.trilhas.some((t) => t.id === um.concurso_trilha)) { E.et = um.concurso_trilha; E.qf.trilha = um.concurso_trilha; }
+    if (!um.concurso_apresentado) apresentar();
+    desenhar();
   } catch (e) { avisar('Não consegui ler o banco. Mostrando o laboratório.'); abrirLab(); }
 }
 window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, local, hojeIso, gerarBlocos, get D() { return D; }, get MODO() { return MODO; } };
