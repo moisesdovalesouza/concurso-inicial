@@ -1,4 +1,4 @@
--- Concurso Inicial: estatística das provas (laboratório, não aplicado em produção)
+-- Concurso Inicial: estatística das provas
 -- Tudo aqui é refeito pela função concurso_recalcular_estatisticas(), toda noite.
 -- Regras: só provas conferidas; anuladas fora da conta; desatualizadas contam no histórico.
 -- banca_id nulo nas tabelas de estatística = todas as bancas da trilha.

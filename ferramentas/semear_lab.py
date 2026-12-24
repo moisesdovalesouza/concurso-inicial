@@ -21,7 +21,7 @@ def q(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 sql(f'drop database if exists {DB}; create database {DB};', db='postgres')
-for f in [RAIZ / 'testes/supabase_simulado.sql', RAIZ / 'supabase/0001_concurso_base.sql', RAIZ / 'supabase/0002_concurso_estatistica.sql']:
+for f in [RAIZ / 'testes/supabase_simulado.sql', RAIZ / 'supabase/0001_concurso_base.sql', RAIZ / 'supabase/0002_concurso_estatistica.sql', RAIZ / 'supabase/0003_concurso_recalcular_repetivel.sql', RAIZ / 'supabase/0004_concurso_seguranca.sql']:
     sql(f.read_text())
 
 random.seed(2026)

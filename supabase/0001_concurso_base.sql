@@ -1,4 +1,4 @@
--- Concurso Inicial: modelo de dados base (laboratório, não aplicado em produção)
+-- Concurso Inicial: modelo de dados base
 -- Supabase do Pacote Inicial, tabelas com prefixo concurso_.
 -- Conteúdo conferido (provas, questões, árvore): todos leem, só curadores gravam.
 -- Dados de estudo (respostas, cadernos, comentários): cada pessoa vê os seus.
@@ -144,7 +144,7 @@ begin
   from concurso_questao q where q.id = new.questao_id;
   return new;
 end $$;
-create trigger concurso_resposta_corrigir before insert on concurso_resposta
+create trigger concurso_resposta_corrigir before insert or update on concurso_resposta
 for each row execute function concurso_corrigir_resposta();
 
 create table concurso_comentario (

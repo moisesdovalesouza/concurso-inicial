@@ -24,7 +24,7 @@ def confere(nome, cond, info=''):
     if not cond: falhas.append(nome)
 
 sql('drop database if exists lab', db='postgres'); sql('create database lab', db='postgres')
-for f in ['supabase_simulado.sql', '0001_concurso_base.sql', '0002_concurso_estatistica.sql']: arquivo(f)
+for f in ['supabase_simulado.sql', '0001_concurso_base.sql', '0002_concurso_estatistica.sql', '0003_concurso_recalcular_repetivel.sql', '0004_concurso_seguranca.sql']: arquivo(f)
 
 # Dados fictícios
 random.seed(7)
