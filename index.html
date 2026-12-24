@@ -34,6 +34,8 @@
 body{margin:0}
 .ci .faixa-lab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 32px;background:var(--suave);border-bottom:1px solid var(--borda);font-size:13px}
 .ci .vazio{padding:16px;color:var(--tx2)}
+.ci .mapa.as{grid-template-columns:minmax(160px,260px) repeat(5,minmax(0,1fr))}.ci .mapa.as>span:first-child{padding-left:16px;font-size:13px;line-height:18px}.ci .mapa.ds{grid-template-columns:minmax(160px,260px) repeat(5,minmax(0,1fr));margin-top:8px}.ci .mapa.ds>span:first-child{font-weight:600}.ci .vermais{border:0;background:none;color:var(--tx2);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 0 4px 16px;text-align:left}
+@container (max-width:560px){.ci .mapa.as,.ci .mapa.ds{grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr))}.ci .mapa .mc{font-size:11px}}
 .ci select:focus-visible,.ci .chip:focus-visible,.ci .b:focus-visible,.ci .alt:focus-visible,.ci .mi:focus-visible,.ci .linb:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
 @media (max-width:900px){.ci .faixa-lab{padding:8px 16px}}
 
@@ -46,7 +48,7 @@ body{margin:0}
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.1.0-lab';
+const VERSAO = '0.1.1-lab';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,6 +87,8 @@ function calcular(B) {
   r.assunto = lista.map(([id, k]) => { const [lo, hi] = wilson(k, n); return { assunto_id: id, k, n, n_provas: provas.size, pct: k / n, lo, hi, posicao: 1 + lista.filter((x) => x[1] > k).length }; });
   const pos = new Map(); B.forEach((b) => { if (!b.disc) return; const fx = Math.min(5, 1 + Math.floor(5 * (b.q.numero - 1) / b.nCad)); const m = pos.get(b.disc) || [0, 0, 0, 0, 0]; m[fx - 1]++; pos.set(b.disc, m); });
   r.posicao = []; pos.forEach((m, d) => { const t = m.reduce((a, c) => a + c, 0); m.forEach((k, i) => k && r.posicao.push({ disciplina_id: d, faixa: i + 1, k, n: t, pct: k / t })); });
+  const pa = new Map(); B.forEach((b) => { if (!b.q.assunto_id) return; const fx = Math.min(5, 1 + Math.floor(5 * (b.q.numero - 1) / b.nCad)); const m = pa.get(b.q.assunto_id) || { d: b.disc, f: [0, 0, 0, 0, 0], rel: 0 }; m.f[fx - 1]++; m.rel += (b.q.numero - 1) / Math.max(b.nCad - 1, 1); pa.set(b.q.assunto_id, m); });
+  r.posicao_assunto = []; pa.forEach((m, a) => { const t = m.f.reduce((x, c) => x + c, 0); m.f.forEach((k, i) => k && r.posicao_assunto.push({ assunto_id: a, disciplina_id: m.d, faixa: i + 1, k, n: t, pct: k / t, posicao_media: m.rel / t })); });
   const fo = new Map(); B.forEach((b) => b.q.forma && fo.set(b.q.forma, (fo.get(b.q.forma) || 0) + 1));
   const tf = [...fo.values()].reduce((a, c) => a + c, 0); r.forma = [...fo].map(([forma, k]) => ({ forma, k, n: tf, pct: k / tf }));
   const anoTot = new Map(), anoAss = new Map(); B.forEach((b) => { anoTot.set(b.p.ano, (anoTot.get(b.p.ano) || 0) + 1); if (b.q.assunto_id) { const c = b.q.assunto_id + ':' + b.p.ano; anoAss.set(c, (anoAss.get(c) || 0) + 1); } });
@@ -102,14 +106,14 @@ function calcular(B) {
 function doServidor(D, trilha, banca) {
   const g = (x) => x.trilha_id === trilha && (x.banca_id ?? null) === (banca || null);
   const res = D.est.resumo.find(g);
-  return res && { resumo: res, assunto: D.est.assunto.filter(g).map((x) => ({ ...x, pct: +x.pct, lo: +x.lo, hi: +x.hi })), posicao: D.est.posicao.filter(g).map((x) => ({ ...x, pct: +x.pct })),
+  return res && { resumo: res, assunto: D.est.assunto.filter(g).map((x) => ({ ...x, pct: +x.pct, lo: +x.lo, hi: +x.hi })), posicao: D.est.posicao.filter(g).map((x) => ({ ...x, pct: +x.pct })), posicao_assunto: (D.est.posicao_assunto || []).filter(g).map((x) => ({ ...x, pct: +x.pct, posicao_media: +x.posicao_media })),
     forma: D.est.forma.filter(g).map((x) => ({ ...x, pct: +x.pct })), ano: D.est.ano.filter(g).map((x) => ({ ...x, pct: +x.pct })), ordem: (() => { const o = D.est.ordem.find(g); return o && { ...o, w: o.w == null ? null : +o.w }; })() };
 }
 
 /* ---------- Estado da tela ---------- */
 const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex: 0,
   qf: { trilha: 1, banca: 0, orgao: 0, ano: 0, disc: 0, assunto: 0, tipo: '' }, qs: { naoResolvidas: false, errei: false, semAnuladas: true, semDesatualizadas: true, comComentario: false },
-  qi: 0, qa: null, qr: false, qt: 0, aviso: '' };
+  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {} };
 let D = null;
 const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
   ['Estudar', [['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
@@ -147,7 +151,17 @@ function telaEstatistica() {
   const maxK = Math.max(...top.map((a) => a.k), 1); const sel = top[Math.min(E.ex, top.length - 1)];
   const linhas = top.map((a, i) => { const as = assNome.get(a.assunto_id); return `<button type="button" class="lin linb" aria-pressed="${i === Math.min(E.ex, top.length - 1)}" data-acao="ex" data-v="${i}" title="${a.k} de ${a.n} questões"><span><strong>${esc(as.nome)}</strong><span class="r" style="display: block">${esc(discNome.get(as.disciplina_id))}</span></span><span class="tr"><i style="width: ${Math.round(100 * a.k / maxK)}%"></i></span><span><strong class="n">${pctTxt(a.pct)}</strong> <span class="r">${R.conclusiva ? 'faixa de ' + pctTxt(a.lo, 0) + ' a ' + pctTxt(a.hi, 0) : 'sem conclusão, ' + a.k + ' questões'}</span></span></button>`; }).join('');
   const discs = D.disciplinas.filter((d) => d.trilha_id === E.et);
-  const mapa = discs.map((d) => { const cel = [1, 2, 3, 4, 5].map((fx) => { const p = st.posicao.find((x) => x.disciplina_id === d.id && x.faixa === fx); const v = p ? Math.round(p.pct * 100) : 0; return `<span class="mc n" style="background: color-mix(in srgb, var(--graf) ${Math.round(v * 0.9)}%, var(--sup2)); color: ${v >= 55 ? 'var(--sobre)' : 'var(--tx)'}" title="${esc(d.nome)}: ${v}% das questões nesta parte">${v ? v + '%' : ''}</span>`; }).join(''); return `<div class="mapa"><span>${esc(d.nome)}</span>${cel}</div>`; }).join('');
+  const celulas = (fx, nome) => [1, 2, 3, 4, 5].map((f) => { const p = fx(f); const v = p ? Math.round(p.pct * 100) : 0; return `<span class="mc n" style="background: color-mix(in srgb, var(--graf) ${Math.round(v * 0.9)}%, var(--sup2)); color: ${v >= 55 ? 'var(--sobre)' : 'var(--tx)'}" title="${esc(nome)}: ${v}% das questões nesta parte">${v ? v + '%' : ''}</span>`; }).join('');
+  const kAss = new Map(st.assunto.map((a) => [a.assunto_id, a.k]));
+  const mapa = discs.map((d) => {
+    const asd = [...new Set(st.posicao_assunto.filter((x) => x.disciplina_id === d.id).map((x) => x.assunto_id))];
+    if (!asd.length) return '';
+    const media = (a) => (st.posicao_assunto.find((x) => x.assunto_id === a) || {}).posicao_media ?? 1;
+    const aberto = E.mapaAberto[d.id], porK = asd.slice().sort((x, y) => (kAss.get(y) || 0) - (kAss.get(x) || 0));
+    const mostrar = (aberto ? porK : porK.slice(0, 4)).sort((x, y) => media(x) - media(y));
+    const linhasA = mostrar.map((a) => { const nome = assNome.get(a).nome; return `<div class="mapa as"><span title="${kAss.get(a) || 0} questões">${esc(nome)}</span>${celulas((f) => st.posicao_assunto.find((x) => x.assunto_id === a && x.faixa === f), nome)}</div>`; }).join('');
+    const mais = asd.length > 4 ? `<button type="button" class="vermais" data-acao="mapa" data-v="${d.id}" aria-expanded="${!!aberto}">${aberto ? 'Mostrar só os 4 mais cobrados' : 'Ver os ' + asd.length + ' assuntos que caíram'}</button>` : '';
+    return `<div class="mapa ds"><span>${esc(d.nome)}</span>${celulas((f) => st.posicao.find((x) => x.disciplina_id === d.id && x.faixa === f), d.nome)}</div>${linhasA}${mais}`; }).join('');
   const w = st.ordem && st.ordem.w;
   const ordemTxt = w == null ? 'Com menos de 2 provas, não dá para medir se a ordem se repete.' : w >= 0.7 ? 'A ordem das disciplinas se repete bastante de uma prova para outra: dá para usar no plano.' : 'A ordem das disciplinas muda de uma prova para outra. Use com cuidado.';
   const tend = sel ? st.ano.filter((x) => x.assunto_id === sel.assunto_id) : []; const anosT = [...new Set(st.ano.map((x) => x.ano))].sort();
@@ -157,9 +171,9 @@ function telaEstatistica() {
   const provas = D.provas.filter((p) => p.trilha_id === E.et && (!bancaId || p.banca_id === bancaId) && (!E.euf || D.orgaos.find((o) => o.id === p.orgao_id).uf === E.euf) && (!E.eano || p.ano >= E.eano)).sort((a, b) => b.ano - a.ano);
   return cab + filtros + nums +
   `<section class="cx"><div class="cc"><h2>Assuntos mais cobrados: ${esc(bNome)}</h2><span class="r">${num(R.n_questoes)} questões de ${R.n_provas} ${R.n_provas === 1 ? 'prova' : 'provas'}</span></div><div class="cp" style="gap: 2px">${linhas}<p class="r" style="margin-top: 8px">Toque num assunto para ver a tendência por ano. A faixa é onde o número verdadeiro provavelmente está: quanto menos provas, mais larga.</p></div></section>
-  <div class="g2"><section class="cx"><div class="cc"><h2>Onde cada disciplina aparece no caderno</h2><span class="r">${esc(bNome)}</span></div><div class="cp" style="gap: 12px"><div class="mapa"><span class="r">Parte do caderno</span>${['Início', '2º quinto', 'Meio', '4º quinto', 'Fim'].map((f) => `<span class="r" style="text-align: center">${f}</span>`).join('')}</div>${mapa}<p>${ordemTxt}</p><p class="r">Quanto a ordem se repete de uma prova para outra, de 0 a 1: ${w == null ? 'sem base para medir' : String(w).replace('.', ',')}.</p></div></section>
+  <section class="cx"><div class="cc"><h2>Onde cada assunto aparece no caderno</h2><span class="r">${esc(bNome)}, agrupado por disciplina</span></div><div class="cp" style="gap: 4px"><div class="mapa ds" style="margin-top: 0"><span class="r" style="font-weight: 400">Parte do caderno</span>${['Início', '2º quinto', 'Meio', '4º quinto', 'Fim'].map((f) => `<span class="r" style="text-align: center">${f}</span>`).join('')}</div>${mapa}<p style="margin-top: 12px">${ordemTxt}</p><p class="r">Dentro de cada disciplina, os assuntos vêm na ordem em que costumam aparecer. Quanto a ordem das disciplinas se repete de uma prova para outra, de 0 a 1: ${w == null ? 'sem base para medir' : String(w).replace('.', ',')}.</p></div></section>
+  <div class="g2"><section class="cx"><div class="cc"><h2>Como cada banca cobra</h2><span class="r">tipo de questão, em parte do total</span></div><div class="cp" style="gap: 8px"><div class="chips" style="gap: 4px 16px">${FORMAS.map(([, t, p]) => `<span class="r" style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--graf) ${p}%, var(--trilho))"></i>${t}</span>`).join('')}</div>${formaLinhas}</div></section>
   <section class="cx"><div class="cc"><h2>Por ano: ${esc(sel ? assNome.get(sel.assunto_id).nome : '-')}</h2><span class="r">parte das questões</span></div><div class="cp"><div class="anos">${colunas}</div></div></section></div>
-  <section class="cx"><div class="cc"><h2>Como cada banca cobra</h2><span class="r">tipo de questão, em parte do total</span></div><div class="cp" style="gap: 8px"><div class="chips" style="gap: 4px 16px">${FORMAS.map(([, t, p]) => `<span class="r" style="display: inline-flex; align-items: center; gap: 6px"><i style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: color-mix(in srgb, var(--graf) ${p}%, var(--trilho))"></i>${t}</span>`).join('')}</div>${formaLinhas}</div></section>
   <section class="cx"><div class="cc"><h2>Provas no banco</h2><span class="r">${provas.length} nesta seleção</span></div><div class="rol"><table class="t"><thead><tr><th scope="col">Ano</th><th scope="col">Órgão</th><th scope="col">Estado</th><th scope="col">Banca</th><th scope="col">Formato</th><th scope="col" class="d">Questões</th><th scope="col">Situação</th></tr></thead><tbody>${provas.map((p) => { const o = D.orgaos.find((x) => x.id === p.orgao_id); return `<tr><td class="n">${p.ano}</td><td><strong>${esc(o.nome)}</strong></td><td>${esc(o.uf || 'Nacional')}</td><td>${esc(D.bancas.find((b) => b.id === p.banca_id).sigla)}</td><td>${p.formato === 'certo_errado' ? 'Certo ou errado' : p.formato === 'misto' ? 'Misto' : 'Múltipla escolha'}</td><td class="d n">${p.n_questoes ?? '-'}</td><td><span class="${p.situacao === 'conferida' ? 'selo k' : 'selo'}">${p.situacao === 'conferida' ? 'Conferida' : p.situacao === 'extraida' ? 'Extraída' : 'Listada'}</span></td></tr>`; }).join('')}</tbody></table></div></section>
   <section class="cx"><div class="cc"><h2>Como os números se atualizam</h2><span class="r">vale para todas as trilhas</span></div><ul class="lista">${['Prova nova entra só com gabarito definitivo e conferência. Até lá, fica fora da conta.', 'Cada questão recebe disciplina e assunto pela árvore da trilha. Assunto fora da árvore abre um aviso, e a árvore pode ganhar ou perder disciplinas.', 'Questão anulada sai da conta. Questão de lei revogada conta no histórico, mas sai do treino.', 'Os números se refazem toda noite. Se a ordem de prioridade mudar, o Planejamento recebe um aviso.', 'Com menos de 5 provas, o número aparece sem conclusão.'].map((t) => `<li class="li"><span class="m">${t}</span></li>`).join('')}</ul></section>`;
 }
@@ -246,6 +260,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'et') { E.et = +v; E.eb = 0; E.ex = 0; E.euf = ''; }
   else if (a === 'eb') { E.eb = +v; E.ex = 0; }
   else if (a === 'ex') E.ex = +v;
+  else if (a === 'mapa') E.mapaAberto[v] = !E.mapaAberto[v];
   else if (a === 'qs') { E.qs[v] = !E.qs[v]; E.qi = 0; E.qa = null; E.qr = false; }
   else if (a === 'qa') E.qa = v;
   else if (a === 'responder') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.respostas.push({ q: q.id, r: E.qa, ok: E.qa === q.gabarito, em: new Date().toISOString() }); local.salvar(); E.qr = true; E.qt = 0; }

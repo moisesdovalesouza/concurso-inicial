@@ -1,7 +1,8 @@
 {
- "version": "0.1.0-lab",
+ "version": "0.1.1-lab",
  "date": "2026-12-24",
  "notes": [
+  "Estatística das provas: o mapa do caderno mostra onde cada assunto aparece, agrupado por disciplina, com Ver todos os assuntos de cada disciplina",
   "Primeira versão de laboratório: telas de Estatística das provas e de Questões e provas, no desenho aprovado do mockup, lendo dados fictícios gerados pela conta noturna de verdade",
   "Banco proposto (tabelas concurso_) e conta noturna da estatística, testados num Postgres de laboratório. Nada aplicado no Supabase"
  ]

@@ -30,6 +30,8 @@ setTimeout(() => {
     ok(`assuntos, posições e faixas iguais (${nome})`, dif === 0 && cli.assunto.length === srv.assunto.length, dif + ' diferenças');
     let dp = 0; cli.posicao.forEach((x) => { const s = srv.posicao.find((y) => y.disciplina_id === x.disciplina_id && y.faixa === x.faixa); if (!s || Math.abs(s.pct - x.pct) > 1e-4) dp++; });
     ok(`partes do caderno iguais (${nome})`, dp === 0 && cli.posicao.length === srv.posicao.length);
+    let dpa = 0; cli.posicao_assunto.forEach((x) => { const s2 = srv.posicao_assunto.find((y) => y.assunto_id === x.assunto_id && y.faixa === x.faixa); if (!s2 || Math.abs(s2.pct - x.pct) > 1e-4 || Math.abs(s2.posicao_media - x.posicao_media) > 1e-3) dpa++; });
+    ok(`mapa do caderno por assunto igual (${nome})`, dpa === 0 && cli.posicao_assunto.length === srv.posicao_assunto.length, dpa + ' diferenças');
     ok(`forma de cobrança igual (${nome})`, cli.forma.every((x) => { const s = srv.forma.find((y) => y.forma === x.forma); return s && Math.abs(s.pct - x.pct) < 1e-4; }));
     ok(`tendência por ano igual (${nome})`, cli.ano.length === srv.ano.length && cli.ano.every((x) => { const s = srv.ano.find((y) => y.assunto_id === x.assunto_id && y.ano === x.ano); return s && Math.abs(s.pct - x.pct) < 1e-4; }));
     ok(`repetição da ordem igual (${nome})`, (cli.ordem.w ?? null) === (srv.ordem.w ?? null), cli.ordem.w + ' e ' + srv.ordem.w);
@@ -40,6 +42,9 @@ setTimeout(() => {
   const antes = d.querySelectorAll('[data-acao="ex"]')[0].textContent;
   clicar('[data-acao="ex"][data-v="2"]');
   ok('tocar num assunto troca a tendência', d.querySelector('.anos') && d.body.textContent.includes('Por ano: ' + d.querySelectorAll('[data-acao="ex"]')[2].querySelector('strong').textContent));
+  ok('mapa mostra assuntos agrupados por disciplina', d.body.textContent.includes('Onde cada assunto aparece no caderno') && d.querySelectorAll('.mapa.as').length > 0 && d.querySelectorAll('.mapa.ds').length > 1);
+  const nAs = d.querySelectorAll('.mapa.as').length; clicar('[data-acao="mapa"]');
+  ok('ver todos os assuntos de uma disciplina', d.querySelectorAll('.mapa.as').length > nAs, nAs + ' para ' + d.querySelectorAll('.mapa.as').length);
   mudar('[data-campo="euf"]', 'CE');
   ok('filtro de estado conta no navegador', d.body.textContent.includes('Contado agora, com o filtro'));
   ok('com uma prova, sem conclusão', d.body.textContent.includes('sem conclusão'));

@@ -48,6 +48,14 @@ create table concurso_est_posicao (
 );
 create unique index on concurso_est_posicao (trilha_id, coalesce(banca_id, 0), disciplina_id, faixa);
 
+-- Onde cada assunto aparece no caderno, em quintos, e a posição média (0 = começo, 1 = fim).
+create table concurso_est_posicao_assunto (
+  trilha_id smallint not null, banca_id smallint, assunto_id integer not null, disciplina_id integer not null,
+  faixa smallint not null check (faixa between 1 and 5), k integer not null, n integer not null, pct numeric not null,
+  posicao_media numeric not null
+);
+create unique index on concurso_est_posicao_assunto (trilha_id, coalesce(banca_id, 0), assunto_id, faixa);
+
 -- Quanto a ordem das disciplinas se repete entre provas: W de Kendall, de 0 a 1.
 create table concurso_est_ordem (
   trilha_id smallint not null, banca_id smallint,
@@ -91,7 +99,7 @@ begin
   create temp table _base on commit drop as select * from concurso_est_base;
 
   delete from concurso_est_resumo; delete from concurso_est_assunto; delete from concurso_est_posicao;
-  delete from concurso_est_ordem; delete from concurso_est_forma; delete from concurso_est_ano; delete from concurso_est_questao;
+  delete from concurso_est_ordem; delete from concurso_est_posicao_assunto; delete from concurso_est_forma; delete from concurso_est_ano; delete from concurso_est_questao;
 
   insert into concurso_est_resumo
   select trilha_id, banca_id, count(distinct prova_id), count(*), count(distinct b2), count(distinct uf), count(distinct prova_id) >= 5
@@ -125,6 +133,19 @@ begin
   )
   select trilha_id, banca_id, disciplina_id, faixa, k, sum(k) over w, round(k::numeric / sum(k) over w, 4)
   from cont window w as (partition by trilha_id, banca_id, disciplina_id);
+
+  insert into concurso_est_posicao_assunto
+  with x as (
+    select trilha_id, banca_id, assunto_id, disciplina_id, least(5, 1 + floor(5.0 * (numero - 1) / n_caderno))::smallint faixa,
+           (numero - 1)::numeric / greatest(n_caderno - 1, 1) rel
+    from _base where assunto_id is not null
+  ), cont as (
+    select trilha_id, banca_id, assunto_id, disciplina_id, faixa, count(*) k, sum(rel) srel from x
+    group by grouping sets ((trilha_id, banca_id, assunto_id, disciplina_id, faixa), (trilha_id, assunto_id, disciplina_id, faixa))
+  )
+  select trilha_id, banca_id, assunto_id, disciplina_id, faixa, k, sum(k) over w, round(k::numeric / sum(k) over w, 4),
+         round(sum(srel) over w / sum(k) over w, 4)
+  from cont window w as (partition by trilha_id, banca_id, assunto_id);
 
   -- Forma de cobrança.
   insert into concurso_est_forma
@@ -217,7 +238,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['concurso_est_rodada', 'concurso_est_resumo', 'concurso_est_assunto', 'concurso_est_posicao',
-    'concurso_est_ordem', 'concurso_est_forma', 'concurso_est_ano', 'concurso_est_questao', 'concurso_est_aviso']
+    'concurso_est_ordem', 'concurso_est_posicao_assunto', 'concurso_est_forma', 'concurso_est_ano', 'concurso_est_questao', 'concurso_est_aviso']
   loop
     execute format('alter table %I enable row level security', t);
     if t <> 'concurso_est_questao' then

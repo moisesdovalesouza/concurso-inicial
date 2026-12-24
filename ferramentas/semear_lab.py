@@ -96,7 +96,7 @@ dados = {
     'assuntos': tabela('concurso_assunto', 'id, disciplina_id, nome, ordem', 'where ativo order by disciplina_id, ordem'),
     'questoes': tabela('concurso_questao q left join concurso_questao_assunto qa on qa.questao_id = q.id and qa.principal',
                        'q.id, q.prova_id, q.numero, q.tipo, q.disciplina_id, qa.assunto_id, q.enunciado, q.alternativas, q.gabarito_definitivo as gabarito, q.situacao, q.forma, q.desatualizada, q.desatualizada_motivo, q.comentario, q.comentario_fonte', 'order by q.id'),
-    'est': {k: tabela('concurso_est_' + k) for k in ['resumo', 'assunto', 'posicao', 'ordem', 'forma', 'ano', 'questao_publica']},
+    'est': {k: tabela('concurso_est_' + k) for k in ['resumo', 'assunto', 'posicao', 'posicao_assunto', 'ordem', 'forma', 'ano', 'questao_publica']},
     'rodada': tabela('concurso_est_rodada', '*', 'order by id desc limit 1')[0],
 }
 (RAIZ / 'lab/dados-lab.json').write_text(json.dumps(dados, ensure_ascii=False, separators=(',', ':')))
