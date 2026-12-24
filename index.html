@@ -36,6 +36,8 @@ body{margin:0}
 .ci .vazio{padding:16px;color:var(--tx2)}.ci details.cx>summary{list-style:none}.ci details.cx>summary::-webkit-details-marker{display:none}.ci details.cx>summary h2::after{content:' +';color:var(--tx2);font-weight:400}.ci details.cx[open]>summary h2::after{content:' -'}
 .ci .mapa.as{grid-template-columns:minmax(160px,260px) repeat(5,minmax(0,1fr))}.ci .mapa.as>span:first-child{padding-left:16px;font-size:13px;line-height:18px}.ci .mapa.ds{grid-template-columns:minmax(160px,260px) repeat(5,minmax(0,1fr));margin-top:8px}.ci .mapa.ds>span:first-child{font-weight:600}.ci .vermais{border:0;background:none;color:var(--tx2);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 0 4px 16px;text-align:left}
 @container (max-width:560px){.ci .mapa.as,.ci .mapa.ds{grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr))}.ci .mapa .mc{font-size:11px}}
+.ci .semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--borda);border:1px solid var(--borda);border-radius:4px;overflow:hidden}.ci .semana>div{background:var(--sup);padding:10px 12px;display:flex;flex-direction:column;gap:6px}.ci .semana>div.hj{background:var(--suave)}.ci .bloco{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px 24px;padding:16px}.ci .ck{display:flex;align-items:center;gap:10px;min-height:36px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}.ci .ck>i{flex:none;width:18px;height:18px;border:1.5px solid var(--tx2);border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1}.ci .ck[aria-pressed=true]>i{background:var(--marca);border-color:var(--marca);color:var(--sobre)}.ci .ck[aria-pressed=true]>span{text-decoration:line-through;color:var(--tx2)}
+@container (max-width:900px){.ci .bloco{grid-template-columns:minmax(0,1fr)}.ci .semana{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ci select:focus-visible,.ci .chip:focus-visible,.ci .b:focus-visible,.ci .alt:focus-visible,.ci .mi:focus-visible,.ci .linb:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
 @media (max-width:900px){.ci .faixa-lab{padding:8px 16px}}
 
@@ -49,7 +51,7 @@ body{margin:0}
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.3.0';
+const VERSAO = '0.4.0';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,13 +67,13 @@ const CFG = { producao: { url: 'https://wkhlnthcfmacizhyotss.supabase.co', key: 
   homolog: { url: 'https://xindszcjtwrvnfdcqvbc.supabase.co', key: 'sb_publishable_hTqZe1ACEXbQ-HWXEerw7g_mX5LbAHt' } }[AMB];
 let sb = null, usuario = null, MODO = 'carregando', baseVazia = false;
 const local = (() => { let s; try { s = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { s = {}; }
-  s.respostas ??= []; s.comentarios ??= []; s.cadernos ??= [{ id: 1, nome: 'Revisão de véspera', questoes: [] }];
+  s.respostas ??= []; s.comentarios ??= []; s.cadernos ??= [{ id: 1, nome: 'Revisão de véspera', questoes: [] }]; s.plano ??= null; s.blocos ??= [];
   try { s.tema = localStorage.getItem(CHAVE + '-tema') || s.tema || 'auto'; } catch (e) { s.tema ??= 'auto'; }
   let guardado = null;
   return { s,
-    salvar() { try { localStorage.setItem(CHAVE + '-tema', s.tema); if (MODO === 'lab') localStorage.setItem(CHAVE, JSON.stringify({ respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos })); } catch (e) {} },
+    salvar() { try { localStorage.setItem(CHAVE + '-tema', s.tema); if (MODO === 'lab') localStorage.setItem(CHAVE, JSON.stringify({ respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos, plano: s.plano, blocos: s.blocos })); } catch (e) {} },
     // No modo banco, o que é da pessoa vem do Supabase; o do laboratório fica guardado para voltar.
-    trocar(novo) { if (!guardado) guardado = { respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos }; Object.assign(s, novo); },
+    trocar(novo) { if (!guardado) guardado = { respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos, plano: s.plano, blocos: s.blocos }; Object.assign(s, novo); },
     voltarLab() { if (guardado) { Object.assign(s, guardado); guardado = null; } } }; })();
 
 /* ---------- Estatística no navegador (mesma regra da conta noturna) ---------- */
@@ -126,12 +128,12 @@ function doServidor(D, trilha, banca) {
 /* ---------- Estado da tela ---------- */
 const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex: 0,
   qf: { trilha: 1, banca: 0, orgao: 0, ano: 0, disc: 0, assunto: 0, tipo: '' }, qs: { naoResolvidas: false, errei: false, semAnuladas: true, semDesatualizadas: true, comComentario: false },
-  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {} };
+  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {}, cr: { min: 600, dias: [1, 2, 3, 4, 5], hora: '19:30', trilha: 0 } };
 let D = null;
 const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
-  ['Estudar', [['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
+  ['Estudar', [['cronograma', 'Cronograma de hoje'], ['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
   ['Acompanhamento', [['erros', 'Caderno de erros'], ['revisoes', 'Revisões'], ['desempenho', 'Desempenho'], ['historico', 'Histórico']]]];
-const PRONTAS = new Set(['estatistica', 'questoes']);
+const PRONTAS = new Set(['estatistica', 'questoes', 'cronograma']);
 const FORMAS = [['lei', 'Letra da lei', 100], ['jurisprudencia', 'Jurisprudência', 68], ['doutrina', 'Doutrina', 40], ['caso', 'Caso prático', 18]];
 
 function temaEscuro() { return local.s.tema === 'escuro' || (local.s.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -280,13 +282,151 @@ function desenhar() {
   if (!D) return;
   app.className = 'ci' + (temaEscuro() ? ' esc' : '');
   const grupos = MENU.map(([g, itens]) => `<div class="grupo" style="padding-bottom: 16px"><span>${g}</span>${itens.map(([id, nome]) => `<button type="button" class="mi" ${E.tela === id ? 'aria-current="page"' : ''} ${PRONTAS.has(id) ? '' : 'disabled'} data-acao="ir" data-v="${id}"><span>${nome}</span><small style="flex: none; margin-left: 8px">${PRONTAS.has(id) ? '' : 'no mockup'}</small></button>`).join('')}</div>`).join('');
-  const main = E.tela === 'questoes' ? telaQuestoes() : telaEstatistica();
+  const main = E.tela === 'questoes' ? telaQuestoes() : E.tela === 'cronograma' ? telaCronograma() : telaEstatistica();
   const foco = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.qf || document.activeElement.dataset.campo) : null;
   app.innerHTML = `<div class="casca"><div class="menu"><div class="marca"><span style="display: flex; align-items: center; gap: 10px"><img src="assets/icone.svg" width="24" height="24" alt="">Concurso Inicial</span><button type="button" class="b c so" style="background: transparent; color: #ededea; border-color: #5c5c58" aria-expanded="${E.menu}" data-acao="menu">Menu</button></div><nav aria-label="Menu do Concurso Inicial" class="${E.menu ? 'ab' : ''}">${grupos}</nav></div>
   <div><div class="topo"><div class="chips"><strong>Concurso Inicial</strong><span class="r">versão ${VERSAO}${AMB === 'homolog' ? ', homologação' : ''}</span></div><div class="chips">${usuario ? `<span class="r">${esc(nomeUsuario())}</span><button type="button" class="chip" data-acao="sair">Sair</button>` : `<button type="button" class="chip" data-acao="entrada">Entrar</button>`}</div><div class="chips">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']].map(([v, t]) => `<button type="button" class="chip" aria-pressed="${local.s.tema === v}" data-acao="tema" data-v="${v}">${t}</button>`).join('')}</div></div>
   ${MODO === 'lab' ? `<div class="faixa-lab" role="note"><strong>Laboratório.</strong><span>${baseVazia ? 'Sua base ainda não tem prova conferida, então mostro o laboratório. ' : ''}${esc(D.aviso)} Bancas e provas são de teste; a árvore de assuntos é a de Delegado.</span></div>` : ''}
+  ${MODO === 'banco' && baseVazia ? `<div class="faixa-lab" role="note"><span>Sua base ainda não tem prova conferida: a estatística e as questões aparecem quando a primeira prova entrar. O cronograma já funciona.</span><button type="button" class="chip" data-acao="lab">Ver o laboratório</button></div>` : ''}
   <main class="pag">${main}</main></div></div>${E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''}`;
   if (foco) { const el = app.querySelector(`[data-qf="${foco}"],[data-campo="${foco}"]`); if (el) el.focus(); }
+}
+
+/* ---------- Cronograma (plano de estudos), ligado à Agenda Inicial ---------- */
+// Os blocos ficam em concurso_plano_bloco. A Agenda Inicial lê e marca as mesmas linhas (mesma conta).
+const DIAS_NOME = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DIA_LONGO = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+function diaIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hojeIso() { return diaIso(new Date()); }
+function somaDias(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return diaIso(d); }
+function diaSemana(iso) { return new Date(iso + 'T12:00:00').getDay(); }
+function hm(m) { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : r + ' min'; }
+function dataLonga(iso) { const d = new Date(iso + 'T12:00:00'); return DIA_LONGO[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
+const blocoFeito = (b) => !!b.concluido;
+let crSeq = -1;
+
+// Prioridade das disciplinas: parte das questões na estatística da trilha vezes o quanto você ainda erra.
+function pesosDisciplinas(trilhaId) {
+  const ds = D.disciplinas.filter((d) => d.trilha_id === trilhaId);
+  const asDisc = new Map(D.assuntos.map((a) => [a.id, a.disciplina_id]));
+  const est = D.est.assunto.filter((x) => x.trilha_id === trilhaId && x.banca_id == null);
+  const peso = new Map(ds.map((d) => [d.id, 0]));
+  est.forEach((x) => { const di = asDisc.get(x.assunto_id); if (peso.has(di)) peso.set(di, peso.get(di) + Number(x.pct)); });
+  const temEst = [...peso.values()].some((v) => v > 0);
+  return ds.map((d) => { const ac = meuAcerto((q) => q.disciplina_id === d.id); const erro = ac.n >= 3 ? 1 - ac.k / ac.n : 0.5;
+    return { id: d.id, w: (temEst ? peso.get(d.id) : 1) * (0.25 + erro) }; }).filter((x) => x.w > 0);
+}
+function assuntosDaVez(disciplinaId, trilhaId, usados) {
+  const pct = new Map(D.est.assunto.filter((x) => x.trilha_id === trilhaId && x.banca_id == null).map((x) => [x.assunto_id, Number(x.pct)]));
+  const vistos = new Set(local.s.blocos.flatMap((b) => b.assuntos.filter((a) => a.visto).map((a) => a.id)));
+  const lista = D.assuntos.filter((a) => a.disciplina_id === disciplinaId)
+    .sort((a, b) => (vistos.has(a.id) - vistos.has(b.id)) || ((usados.get(a.id) || 0) - (usados.get(b.id) || 0)) || ((pct.get(b.id) || 0) - (pct.get(a.id) || 0)) || a.ordem - b.ordem);
+  return lista.slice(0, 2).map((a) => a.id);
+}
+// Gera os blocos dos próximos 14 dias que ainda não têm bloco. Distribui as disciplinas pelo déficit de minutos.
+function gerarBlocos(plano) {
+  const pesos = pesosDisciplinas(plano.trilha_id); if (!pesos.length) return [];
+  const total = pesos.reduce((a, p) => a + p.w, 0), feito = new Map(pesos.map((p) => [p.id, 0])), usados = new Map();
+  local.s.blocos.forEach((b) => { if (feito.has(b.disciplina_id)) feito.set(b.disciplina_id, feito.get(b.disciplina_id) + b.prev); b.assuntos.forEach((a) => usados.set(a.id, (usados.get(a.id) || 0) + 1)); });
+  const porDia = Math.max(30, Math.round(plano.minutos_semana / Math.max(1, plano.dias.length) / 10) * 10), novos = [], t = hojeIso();
+  for (let i = 0; i < 14; i++) {
+    const dia = somaDias(t, i); if (!plano.dias.includes(diaSemana(dia))) continue;
+    if (local.s.blocos.some((b) => b.data === dia)) continue;
+    const soma = [...feito.values()].reduce((a, v) => a + v, 0) + porDia;
+    const esc = pesos.map((p) => ({ id: p.id, def: p.w / total * soma - feito.get(p.id) })).sort((a, b) => b.def - a.def)[0];
+    const ass = assuntosDaVez(esc.id, plano.trilha_id, usados); ass.forEach((a) => usados.set(a, (usados.get(a) || 0) + 1));
+    feito.set(esc.id, feito.get(esc.id) + porDia);
+    novos.push({ id: crSeq--, data: dia, ordem: 0, tipo: 'estudo', disciplina_id: esc.id, prev: porDia, feitos: 0, concluido: null, hora: plano.hora || null, assuntos: ass.map((id) => ({ id, visto: false })) });
+  }
+  return novos;
+}
+async function crGravarNovos(novos) {
+  if (MODO !== 'banco' || !novos.length) return;
+  const { data, error } = await sb.from('concurso_plano_bloco').insert(novos.map((b) => ({ plano_id: local.s.plano.id, data: b.data, ordem: b.ordem, tipo: b.tipo, disciplina_id: b.disciplina_id, minutos_previstos: b.prev, hora: b.hora }))).select('id, data, ordem');
+  if (error) throw error;
+  data.forEach((r) => { const b = novos.find((x) => x.data === r.data && x.ordem === r.ordem); if (b) b.id = r.id; });
+  const ass = novos.flatMap((b) => b.assuntos.map((a, k) => ({ bloco_id: b.id, assunto_id: a.id, ordem: k })));
+  if (ass.length) { const r = await sb.from('concurso_plano_bloco_assunto').insert(ass); if (r.error) throw r.error; }
+}
+async function crSync(fn) { if (MODO !== 'banco') return; try { const r = await fn(); if (r && r.error) throw r.error; } catch (e) { avisar('Não consegui guardar na sua conta. Recarregue a página.'); } }
+async function crCriarPlano() {
+  const trilha = E.cr.trilha || E.et, plano = { id: crSeq--, trilha_id: trilha, nome: (D.trilhas.find((t) => t.id === trilha) || {}).nome || 'Plano', minutos_semana: E.cr.min, dias: E.cr.dias.slice().sort(), hora: E.cr.hora || null };
+  if (!plano.dias.length) return avisar('Escolha pelo menos um dia de estudo.');
+  if (MODO === 'banco') {
+    const { data, error } = await sb.from('concurso_plano').insert({ trilha_id: plano.trilha_id, nome: plano.nome, minutos_semana: plano.minutos_semana, dias: plano.dias, hora: plano.hora }).select().single();
+    if (error) return avisar('Não consegui criar o plano na sua conta.');
+    plano.id = data.id;
+  }
+  local.s.plano = plano; local.s.blocos = local.s.blocos.filter((b) => b.data < hojeIso() || blocoFeito(b) || b.feitos);
+  const novos = gerarBlocos(plano); local.s.blocos.push(...novos);
+  try { await crGravarNovos(novos); } catch (e) { avisar('Não consegui guardar os blocos na sua conta.'); }
+  local.salvar(); desenhar();
+}
+async function crRefazer() {
+  const t = hojeIso(), fora = local.s.blocos.filter((b) => b.data > t && !b.feitos && !blocoFeito(b));
+  local.s.blocos = local.s.blocos.filter((b) => !fora.includes(b));
+  await crSync(() => fora.length && sb.from('concurso_plano_bloco').delete().in('id', fora.map((b) => b.id)));
+  const novos = gerarBlocos(local.s.plano); local.s.blocos.push(...novos);
+  try { await crGravarNovos(novos); } catch (e) { avisar('Não consegui guardar os blocos na sua conta.'); }
+  local.salvar(); desenhar(); avisar('Refiz os próximos dias pela prioridade de agora.');
+}
+function crBloco(id) { return local.s.blocos.find((b) => String(b.id) === String(id)); }
+function crMinutos(b, m) {
+  const antes = b.feitos; b.feitos = Math.max(0, m);
+  if (b.feitos >= b.prev && antes < b.prev && !b.concluido) b.concluido = new Date().toISOString();
+  local.salvar(); crSync(() => sb.from('concurso_plano_bloco').update({ minutos_feitos: b.feitos }).eq('id', b.id));
+}
+function crFechar(b) { b.feitos = Math.max(b.feitos, b.prev); b.concluido = b.concluido || new Date().toISOString(); local.salvar(); crSync(() => sb.from('concurso_plano_bloco').update({ minutos_feitos: b.feitos, concluido_em: b.concluido }).eq('id', b.id)); }
+function crReabrir(b) { b.concluido = null; local.salvar(); crSync(() => sb.from('concurso_plano_bloco').update({ concluido_em: null }).eq('id', b.id)); }
+function crAssunto(b, aid) { const a = b.assuntos.find((x) => x.id === aid); if (!a) return; a.visto = !a.visto; local.salvar(); crSync(() => sb.from('concurso_plano_bloco_assunto').update({ visto: a.visto }).eq('bloco_id', b.id).eq('assunto_id', aid)); }
+async function carregarCronograma() {
+  const t = hojeIso();
+  const [planos, blocos] = await Promise.all([
+    tudo('concurso_plano', 'id, trilha_id, nome, minutos_semana, dias, hora, ativo'),
+    sb.from('concurso_plano_bloco').select('id, plano_id, data, ordem, tipo, disciplina_id, minutos_previstos, minutos_feitos, hora, concluido_em').gte('data', somaDias(t, -14)).lte('data', somaDias(t, 28)).then((r) => { if (r.error) throw r.error; return r.data || []; })]);
+  const plano = planos.find((p) => p.ativo) || null;
+  const ids = blocos.map((b) => b.id); let ass = [];
+  if (ids.length) { const r = await sb.from('concurso_plano_bloco_assunto').select('bloco_id, assunto_id, ordem, visto').in('bloco_id', ids); if (r.error) throw r.error; ass = r.data || []; }
+  return { plano: plano && { ...plano, hora: plano.hora ? plano.hora.slice(0, 5) : null },
+    blocos: blocos.filter((b) => plano && b.plano_id === plano.id).map((b) => ({ id: b.id, data: b.data, ordem: b.ordem, tipo: b.tipo, disciplina_id: b.disciplina_id, prev: b.minutos_previstos, feitos: b.minutos_feitos, concluido: b.concluido_em, hora: b.hora ? b.hora.slice(0, 5) : null,
+      assuntos: ass.filter((a) => a.bloco_id === b.id).sort((x, y) => x.ordem - y.ordem).map((a) => ({ id: a.assunto_id, visto: a.visto })) })) };
+}
+function telaCronograma() {
+  const pl = local.s.plano, nomeDisc = (id) => (D.disciplinas.find((d) => d.id === id) || {}).nome || 'Disciplina', nomeAss = (id) => (D.assuntos.find((a) => a.id === id) || {}).nome || 'Assunto';
+  const ligado = MODO === 'banco' ? '<span class="selo k">Ligado à Agenda Inicial</span>' : '<span class="selo">No laboratório a Agenda não recebe</span>';
+  if (!pl) {
+    const tr = E.cr.trilha || E.et, horas = [[360, '6h'], [600, '10h'], [900, '15h'], [1200, '20h'], [1800, '30h']];
+    return `<div class="cab"><div><h1>Cronograma de hoje</h1><p class="s">Monte o plano uma vez. Os blocos de cada dia vão para a agenda Estudos, na Agenda Inicial, com os assuntos como subregistros.</p></div>${ligado}</div>
+    <section class="cx"><div class="cc"><h2>Seu plano</h2></div><div class="cp">
+      <div><h3>Trilha</h3><div class="chips" style="margin-top: 8px">${D.trilhas.map((t) => `<button type="button" class="chip" aria-pressed="${t.id === tr}" data-acao="cr-trilha" data-v="${t.id}">${esc(t.nome)}</button>`).join('')}</div></div>
+      <div><h3>Horas por semana</h3><div class="chips" style="margin-top: 8px">${horas.map(([m, n]) => `<button type="button" class="chip" aria-pressed="${E.cr.min === m}" data-acao="cr-min" data-v="${m}">${n}</button>`).join('')}</div></div>
+      <div><h3>Dias de estudo</h3><div class="chips" style="margin-top: 8px">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<button type="button" class="chip" aria-pressed="${E.cr.dias.includes(d)}" data-acao="cr-dia" data-v="${d}">${DIAS_NOME[d]}</button>`).join('')}</div></div>
+      <label class="campo" style="max-width: 220px">Horário do bloco na Agenda<input type="time" data-cr="hora" value="${esc(E.cr.hora)}"></label>
+      <p class="r">${hm(E.cr.min)} por semana em ${E.cr.dias.length} ${E.cr.dias.length === 1 ? 'dia' : 'dias'}: cerca de ${hm(Math.round(E.cr.min / Math.max(1, E.cr.dias.length) / 10) * 10)} por dia. A disciplina de cada dia segue a prioridade da estatística e o seu acerto.</p>
+      <div class="chips"><button type="button" class="b p" data-acao="cr-criar">Criar o cronograma</button></div>
+    </div></section>`;
+  }
+  const t = hojeIso(), hoje = local.s.blocos.filter((b) => b.data === t).sort((a, b) => a.ordem - b.ordem);
+  const segunda = somaDias(t, -((diaSemana(t) + 6) % 7));
+  const semana = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = somaDias(segunda, i), bs = local.s.blocos.filter((b) => b.data === d), p = bs.reduce((a, b) => a + b.prev, 0), f = bs.reduce((a, b) => a + Math.min(b.feitos, b.prev) + (blocoFeito(b) && b.feitos < b.prev ? b.prev - b.feitos : 0), 0);
+    return `<div class="${d === t ? 'hj' : ''}"><span class="r">${DIAS_NOME[diaSemana(d)]} ${Number(d.slice(8))}</span><strong class="n">${p ? hm(f) : 'folga'}</strong><span class="tr"><i style="width: ${p ? Math.min(100, Math.round(f / p * 100)) : 0}%"></i></span><span class="r">${p ? 'de ' + hm(p) : ''}</span></div>`; }).join('');
+  const prevDia = hoje.reduce((a, b) => a + b.prev, 0), feitoDia = hoje.reduce((a, b) => a + (blocoFeito(b) ? Math.max(b.feitos, b.prev) : b.feitos), 0);
+  const cartao = (b) => { const f = blocoFeito(b), m = f ? Math.max(b.feitos, b.prev) : b.feitos;
+    return `<section class="cx"><div class="cc"><h2>${esc(nomeDisc(b.disciplina_id))}</h2><span class="selo ${f ? 'k' : 'a'}">${hm(m)} de ${hm(b.prev)}${MODO === 'banco' ? (f ? ': marcado na Agenda' : ': aberto na Agenda') : ''}</span></div><div class="bloco">
+      <div><p class="r" style="margin-bottom: 4px">Assuntos do bloco${MODO === 'banco' ? ': aparecem como subregistros na Agenda' : ''}</p><ul>${b.assuntos.map((a) => `<li><button type="button" class="ck" aria-pressed="${a.visto}" data-acao="cr-ass" data-v="${b.id}" data-a="${a.id}"><i aria-hidden="true">${a.visto ? '✓' : ''}</i><span>${esc(nomeAss(a.id))}</span></button></li>`).join('') || '<li class="r">Sem assunto marcado.</li>'}</ul>
+        <div class="chips" style="margin-top: 8px"><button type="button" class="b c" data-acao="cr-questoes" data-v="${b.id}">Resolver questões dos assuntos</button></div></div>
+      <div style="display: flex; flex-direction: column; gap: 12px"><div><p class="r">Horas do bloco${b.hora ? ', às ' + esc(b.hora) : ''}</p><p><strong class="n" style="font-size: 22px; line-height: 32px">${hm(m)} de ${hm(b.prev)}</strong></p><span class="tr" style="display: block"><i style="width: ${Math.min(100, Math.round(m / b.prev * 100))}%"></i></span></div>
+        ${f ? `<button type="button" class="b" data-acao="cr-reabrir" data-v="${b.id}">Reabrir o bloco</button>` : `<button type="button" class="b" data-acao="cr-mais" data-v="${b.id}">Registrar mais 30 min</button><button type="button" class="b p" data-acao="cr-fechar" data-v="${b.id}">Fechar as horas do bloco</button>`}
+        <p class="r">${f ? 'Feito. ' + (MODO === 'banco' ? 'A Agenda Inicial já mostra o item como feito.' : '') : (MODO === 'banco' ? 'Ao fechar, o item do dia fica feito na Agenda Inicial.' : 'No laboratório fica só neste navegador.')}</p></div>
+    </div></section>`; };
+  const prox = local.s.blocos.filter((b) => b.data > t).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 8);
+  return `<div class="cab"><div><h1>Cronograma de hoje</h1><p class="s">${dataLonga(t)}: ${prevDia ? hm(prevDia) + ' planejadas, ' + hm(feitoDia) + ' feitas' : 'dia sem bloco no plano'}</p></div>${ligado}</div>
+  <section class="semana" aria-label="Semana">${semana}</section>
+  ${hoje.map(cartao).join('') || `<section class="cx"><p class="vazio">Hoje não tem bloco. ${pl.dias.includes(diaSemana(t)) ? 'Use Refazer os próximos dias para montar.' : 'Hoje não é dia de estudo no plano.'}</p></section>`}
+  <section class="cx"><div class="cc"><h2>Próximos dias</h2><div class="chips"><button type="button" class="b c" data-acao="cr-refazer">Refazer os próximos dias</button><button type="button" class="b c" data-acao="cr-novo">Mudar o plano</button></div></div>
+    <ul class="lista">${prox.map((b) => `<li class="li"><div class="m"><strong>${esc(dataLonga(b.data))}</strong><p class="s">${esc(nomeDisc(b.disciplina_id))}: ${b.assuntos.map((a) => esc(nomeAss(a.id))).join('; ')}</p></div><span class="n r">${hm(b.prev)}</span></li>`).join('') || '<li class="li"><span class="r">Nada nos próximos dias.</span></li>'}</ul>
+    <p class="r" style="padding: 0 16px 12px">Plano: ${hm(pl.minutos_semana)} por semana, ${pl.dias.slice().sort().map((d) => DIAS_NOME[d]).join(', ')}${pl.hora ? ', às ' + esc(pl.hora) : ''}.</p></section>`;
 }
 
 /* ---------- Ações ---------- */
@@ -308,6 +448,17 @@ document.addEventListener('click', (ev) => {
   else if (a === 'qt') E.qt = +v;
   else if (a === 'comentar') { const t = ($('#coment') || {}).value; if (!t || !t.trim()) return avisar('Escreva o comentário antes.'); const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.comentarios.push({ q: q.id, texto: t.trim(), em: new Date().toISOString(), meu: true }); local.salvar(); gravar('concurso_comentario', { questao_id: q.id, texto: t.trim(), autor_nome: nomeUsuario() }); }
   else if (a === 'caderno') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; const c = local.s.cadernos[0]; if (!c.questoes.includes(q.id)) { c.questoes.push(q.id); salvarCaderno(c, q.id); } local.salvar(); return avisar('Questão salva em ' + c.nome + '.'); }
+  else if (a === 'cr-trilha') E.cr.trilha = +v;
+  else if (a === 'cr-min') E.cr.min = +v;
+  else if (a === 'cr-dia') { const d = +v; E.cr.dias = E.cr.dias.includes(d) ? E.cr.dias.filter((x) => x !== d) : E.cr.dias.concat(d); }
+  else if (a === 'cr-criar') { crCriarPlano(); return; }
+  else if (a === 'cr-refazer') { crRefazer(); return; }
+  else if (a === 'cr-novo') { if (local.s.plano) { E.cr = { min: local.s.plano.minutos_semana, dias: local.s.plano.dias.slice(), hora: local.s.plano.hora || '', trilha: local.s.plano.trilha_id }; const id = local.s.plano.id; crSync(() => sb.from('concurso_plano').update({ ativo: false }).eq('id', id)); local.s.plano = null; local.salvar(); } }
+  else if (a === 'cr-ass') { const b = crBloco(v); if (b) crAssunto(b, +el.dataset.a); }
+  else if (a === 'cr-mais') { const b = crBloco(v); if (b) crMinutos(b, Math.min(b.prev, b.feitos + 30)); }
+  else if (a === 'cr-fechar') { const b = crBloco(v); if (b) crFechar(b); }
+  else if (a === 'cr-reabrir') { const b = crBloco(v); if (b) crReabrir(b); }
+  else if (a === 'cr-questoes') { const b = crBloco(v); if (b) { const d = D.disciplinas.find((x) => x.id === b.disciplina_id); Object.assign(E.qf, { trilha: d ? d.trilha_id : E.qf.trilha, banca: 0, orgao: 0, ano: 0, disc: b.disciplina_id, assunto: (b.assuntos.find((x) => !x.visto) || b.assuntos[0] || {}).id || 0, tipo: '' }); E.tela = 'questoes'; E.qi = 0; E.qa = null; E.qr = false; } }
   else if (a === 'entrar') { entrar(); return; }
   else if (a === 'sair') { sair(); return; }
   else if (a === 'entrada') { MODO = 'entrada'; }
@@ -318,6 +469,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('change', (ev) => {
   const el = ev.target;
   if (el.dataset.campo) { E[el.dataset.campo] = el.dataset.campo === 'eano' ? +el.value : el.value; E.ex = 0; }
+  else if (el.dataset.cr) { E.cr[el.dataset.cr] = el.value; return; }
   else if (el.dataset.qf) { const k = el.dataset.qf; E.qf[k] = k === 'tipo' ? el.value : +el.value; if (k === 'disc' || k === 'trilha') E.qf.assunto = 0; if (k === 'trilha') E.qf.disc = 0; E.qi = 0; E.qa = null; E.qr = false; }
   else return;
   desenhar();
@@ -379,11 +531,11 @@ async function iniciar() {
   if (!usuario) { MODO = 'entrada'; desenhar(); return; }
   try {
     const { dados, meus } = await carregarBanco();
-    if (!dados.provas.some((p) => p.situacao === 'conferida')) return abrirLab(true);
-    D = dados; local.trocar(meus); MODO = 'banco'; desenhar();
+    let cr = { plano: null, blocos: [] }; try { cr = await carregarCronograma(); } catch (e) { avisar('Não consegui ler o cronograma.'); }
+    D = dados; local.trocar({ ...meus, ...cr }); MODO = 'banco'; baseVazia = !dados.provas.some((p) => p.situacao === 'conferida'); if (baseVazia) E.tela = 'cronograma'; desenhar();
   } catch (e) { avisar('Não consegui ler o banco. Mostrando o laboratório.'); abrirLab(); }
 }
-window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, get D() { return D; }, get MODO() { return MODO; } };
+window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, local, hojeIso, gerarBlocos, get D() { return D; }, get MODO() { return MODO; } };
 iniciar();
 </script>
 </body>
