@@ -63,7 +63,7 @@ body{margin:0}
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.5.0';
+const VERSAO = '0.5.1';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -140,7 +140,7 @@ function doServidor(D, trilha, banca) {
 /* ---------- Estado da tela ---------- */
 const E = { tela: 'estatistica', menu: false, et: 1, eb: 0, euf: '', eano: 0, ex: 0,
   qf: { trilha: 1, banca: 0, orgao: 0, ano: 0, disc: 0, assunto: 0, tipo: '' }, qs: { naoResolvidas: false, errei: false, semAnuladas: true, semDesatualizadas: true, comComentario: false },
-  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {}, cr: { min: 600, dias: [1, 2, 3, 4, 5], hora: '19:30', trilha: 0, agenda: false } };
+  qi: 0, qa: null, qr: false, qt: 0, aviso: '', mapaAberto: {}, refAberto: {}, cr: { min: 600, dias: [1, 2, 3, 4, 5], hora: '19:30', trilha: 0, agenda: false } };
 let D = null;
 const MENU = [['Preparação', [['geral', 'Visão geral'], ['radar', 'Radar de concursos'], ['edital', 'Edital e assuntos'], ['estatistica', 'Estatística das provas'], ['plano', 'Planejamento']]],
   ['Estudar', [['cronograma', 'Cronograma de hoje'], ['sessao', 'Sessão de estudo'], ['cards', 'Cards'], ['biblioteca', 'Biblioteca'], ['questoes', 'Questões e provas'], ['discursivas', 'Discursivas']]],
@@ -271,7 +271,7 @@ function telaQuestoes() {
         <p class="r">${ok ? 'Acerto registrado neste navegador.' : 'Errada: a questão aparece no filtro Que errei.'}</p>`;
     }
     cartao = `<section class="cx"><div class="cc"><div class="chips"><span class="selo">${esc(b.sigla)}</span><span class="selo">${esc(o.nome)} ${p.ano}</span><span class="selo">${esc(p.cargo)}</span><span class="selo">Questão ${q.numero}</span>${q.situacao === 'anulada' ? '<span class="selo a">Anulada</span>' : ''}${q.desatualizada ? '<span class="selo a">Desatualizada</span>' : ''}</div><span class="r">Questão ${i + 1} de ${num(lista.length)}</span></div><div class="cp">
-      <p class="r">${esc(di ? di.nome : '')}${as ? ': ' + esc(as.nome) : ''}</p>${q.texto_base ? `<p class="s" style="max-width: 76ch; padding: 12px 16px; background: var(--sup2); border-radius: 2px; white-space: pre-line">${esc(q.texto_base)}</p>` : ''}<p style="font-size: 16px; line-height: 26px; max-width: 76ch">${esc(q.enunciado)}</p>
+      <p class="r">${esc(di ? di.nome : '')}${as ? ': ' + esc(as.nome) : ''}</p>${q.texto_base ? textoRef(q) : ''}<p style="font-size: 16px; line-height: 26px; max-width: 76ch">${esc(q.enunciado)}</p>
       <div style="display: flex; flex-direction: column; gap: 8px">${alts}</div>
       ${E.qr ? depois : `<div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><button type="button" class="b" data-acao="prox">Pular</button><button type="button" class="b p" ${E.qa == null ? 'disabled' : ''} data-acao="responder">Responder</button></div>`}</div></section>`;
   }
@@ -280,6 +280,14 @@ function telaQuestoes() {
   return `<div class="cab"><div><h1>Questões e provas</h1><p class="s">Filtre, resolva e veja na hora o gabarito, o comentário com fonte e como os outros responderam.</p></div></div>${filtros}
   <div class="g2">${cartao}<div class="col"><section class="cx"><div class="cc"><h2>Seus cadernos</h2></div><ul class="lista"><li class="li"><span class="m"><strong>Erradas</strong><span class="r" style="display: block">montado sozinho</span></span><span class="n">${erradas}</span></li>${cad}</ul></section>
   <section class="cx"><div class="cc"><h2>Simulado</h2></div><div class="cp"><p>Monte uma prova no formato da banca: número de questões, tempo e regra de nota.</p><div><button type="button" class="b" data-acao="breve">Montar simulado</button></div></div></section></div></div>`;
+}
+
+// Texto de referência da questão: recolhido antes do enunciado, abre ao tocar (pedido do Moisés, 24/12/2026).
+// Texto de terceiro (reportagem, livro) fica só como referência, com o link da prova original quando houver.
+function textoRef(q) {
+  const ab = !!E.refAberto[q.id], t = q.texto_base, prev = t.length > 90 ? t.slice(0, 90).replace(/\s+\S*$/, '') + '...' : t;
+  const pv = D.provas.find((p) => p.id === q.prova_id), url = pv && /^https:\/\//.test(pv.fonte_prova_url || '') ? pv.fonte_prova_url : '';
+  return `<section class="cx" style="max-width: 76ch; background: var(--sup2)"><button type="button" class="cc" style="width: 100%; border: 0; border-bottom: ${ab ? '1px solid var(--borda)' : '0'}; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer" aria-expanded="${ab}" data-acao="ref" data-v="${q.id}"><span><strong>Texto de referência</strong>${ab ? '' : `<span class="r" style="display: block">${esc(prev)}</span>`}</span><span class="r">${ab ? 'Recolher' : 'Ler o texto'}</span></button>${ab ? `<div class="cp"><p class="s" style="white-space: pre-line">${esc(t)}</p>${url ? `<p class="r"><a href="${esc(url)}" target="_blank" rel="noopener">Abrir a prova original</a></p>` : ''}</div>` : ''}</section>`;
 }
 
 function telaEntrada() {
@@ -503,6 +511,7 @@ document.addEventListener('click', (ev) => {
   else if (a === 'eb') { E.eb = +v; E.ex = 0; }
   else if (a === 'ex') E.ex = +v;
   else if (a === 'mapa') E.mapaAberto[v] = !E.mapaAberto[v];
+  else if (a === 'ref') E.refAberto[v] = !E.refAberto[v];
   else if (a === 'resolver') { const as = D.assuntos.find((x) => x.id === +v); const bancas = [...new Set(D.provas.filter((p) => p.trilha_id === E.et && p.situacao === 'conferida').map((p) => p.banca_id))].sort(); Object.assign(E.qf, { trilha: E.et, banca: bancas[E.eb - 1] || 0, orgao: 0, ano: E.eano || 0, disc: as.disciplina_id, assunto: as.id, tipo: '' }); E.tela = 'questoes'; E.qi = 0; E.qa = null; E.qr = false; }
   else if (a === 'qs') { E.qs[v] = !E.qs[v]; E.qi = 0; E.qa = null; E.qr = false; }
   else if (a === 'qa') E.qa = v;
@@ -546,7 +555,7 @@ function nomeUsuario() { const m = (usuario && usuario.user_metadata) || {}; ret
 async function tudo(tab, cols = '*') { let out = [], de = 0; for (;;) { const { data, error } = await sb.from(tab).select(cols).range(de, de + 999); if (error) throw error; out = out.concat(data || []); if (!data || data.length < 1000) break; de += 1000; } return out; }
 async function carregarBanco() {
   const [trilhas, bancas, orgaos, provas, disciplinas, assuntos, questoes, qa, resumo, assunto, posicao, posicao_assunto, ordem, forma, ano, questao_publica, rodadas, respostas, comentarios, cadernos, cadQ] = await Promise.all([
-    tudo('concurso_trilha'), tudo('concurso_banca'), tudo('concurso_orgao'), tudo('concurso_prova', 'id, trilha_id, orgao_id, banca_id, ano, cargo, formato, n_questoes, situacao, oficial'),
+    tudo('concurso_trilha'), tudo('concurso_banca'), tudo('concurso_orgao'), tudo('concurso_prova', 'id, trilha_id, orgao_id, banca_id, ano, cargo, formato, n_questoes, situacao, oficial, fonte_prova_url'),
     tudo('concurso_disciplina', 'id, trilha_id, nome, ordem, ativa'), tudo('concurso_assunto', 'id, disciplina_id, nome, ordem, ativo'),
     tudo('concurso_questao', 'id, prova_id, numero, tipo, disciplina_id, texto_base, enunciado, alternativas, gabarito_definitivo, situacao, forma, desatualizada, desatualizada_motivo, comentario, comentario_fonte, comentario_conferido'),
     tudo('concurso_questao_assunto', 'questao_id, assunto_id, principal'),

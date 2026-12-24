@@ -50,7 +50,11 @@ abrir(false, (w, gravados) => {
   ok('nome da pessoa e botão Sair no alto', d.querySelector('.topo').textContent.includes('Teste') && !!d.querySelector('[data-acao="sair"]'));
   ok('estatística vem das tabelas do banco', d.querySelectorAll('table.t')[0].querySelectorAll('tbody tr').length === 10);
   d.querySelector('[data-acao="ir"][data-v="questoes"]').click();
-  ok('o texto base da questão aparece acima do enunciado', d.querySelector('main').textContent.includes('Texto base de teste'));
+  ok('o texto de referência vem recolhido antes do enunciado', !!d.querySelector('[data-acao="ref"]') && d.querySelector('[data-acao="ref"]').getAttribute('aria-expanded') === 'false');
+  d.querySelector('[data-acao="ref"]').click();
+  ok('tocar abre o texto de referência inteiro', d.querySelector('[data-acao="ref"]').getAttribute('aria-expanded') === 'true' && d.querySelector('main').textContent.includes('Texto base de teste'));
+  d.querySelector('[data-acao="ref"]').click();
+  ok('tocar de novo recolhe', d.querySelector('[data-acao="ref"]').getAttribute('aria-expanded') === 'false');
   const alt = d.querySelector('[data-acao="qa"]'); alt.click(); d.querySelector('[data-acao="responder"]').click();
   setTimeout(() => {
     const r = gravados.find((g) => g[0] === 'concurso_resposta');
