@@ -30,4 +30,5 @@ As regras de desenho e de trabalho estão em `docs/DIRETRIZES.md`. O documento d
 - Teste com tudo desfeito no fim: estatística repetível, correção da resposta, ninguém forja acerto nem vê resposta alheia, só curador grava, a conta só roda no servidor, anônimo não vê nada.
 - Conta da noite agendada no pg_cron: concurso-estatistica, todo dia às 6h UTC (3h de Brasília).
 - Curador: a conta do Moisés.
+- 0006 (cronograma) aplicada em 24/12 às 4h, com o mesmo teste desfeito no fim: 8 checagens certas.
 - Site: falta tornar o repositório público e ligar o GitHub Pages (main, raiz), que só o dono faz.
