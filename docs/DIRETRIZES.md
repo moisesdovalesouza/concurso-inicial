@@ -23,3 +23,15 @@ Valem as diretrizes da Agenda Inicial (visual, transições, dois layouts, prati
 - A estatística de cada questão usa a primeira resposta de cada pessoa e só aparece com 5 respostas ou mais.
 - A conta do navegador (filtros de estado e de período) segue a mesma regra da conta da noite; o teste das telas confere que as duas batem.
 - A árvore de assuntos da trilha é parâmetro, não lista fechada: pode ganhar ou perder disciplinas conforme os editais e as provas.
+
+## Dashboards: pensar como concurseiro (24/12/2026)
+
+Pedido do Moisés: só informação relevante, partindo das necessidades de quem estuda para concurso. O que o concurseiro precisa decidir, e o que cada parte da tela responde:
+
+- **O que estudar primeiro:** cruzar o que mais cai na banca com onde a pessoa mais erra (a mesma ideia do Raio-X do Qconcursos). Tela: Onde estudar primeiro, com questões por prova, tendência, seu acerto e Resolver.
+- **Quanto tempo dar a cada disciplina:** peso de cada uma na prova, em questões por prova, com o acerto da pessoa. Tela: Peso das disciplinas.
+- **Como estudar:** o jeito da banca cobrar (letra da lei, jurisprudência, doutrina, caso prático), numa frase com a dica. Tela: Como a banca cobra.
+- **Como resolver a prova:** onde cada assunto aparece no caderno e se essa ordem se repete. Tela: Onde cada assunto aparece no caderno.
+- **Quanto confiar:** uma linha no alto com quantas provas, de que anos e quantas questões por prova; com menos de 5 provas, avisa que são pistas.
+
+Cortado por não mudar decisão: contagem de bancas e de estados, gráfico de tendência por ano (virou a seta na lista), o número do W de Kendall (virou uma frase), a tabela de provas e a explicação da conta (ficaram num detalhe fechado no fim).
