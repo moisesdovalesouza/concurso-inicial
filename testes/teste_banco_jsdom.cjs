@@ -11,7 +11,7 @@ function tabelas(vazia) {
   const T = { concurso_trilha: lab.trilhas, concurso_banca: lab.bancas, concurso_orgao: lab.orgaos,
     concurso_prova: lab.provas.map((p) => ({ ...p, situacao: vazia ? 'listada' : p.situacao })),
     concurso_disciplina: lab.disciplinas.map((d) => ({ ...d, ativa: true })), concurso_assunto: lab.assuntos.map((a) => ({ ...a, ativo: true })),
-    concurso_questao: lab.questoes.map(({ gabarito, assunto_id, ...q }) => ({ ...q, gabarito_definitivo: gabarito, comentario_conferido: !!q.comentario })),
+    concurso_questao: lab.questoes.map(({ gabarito, assunto_id, ...q }) => ({ ...q, texto_base: 'Texto base de teste ' + q.id, gabarito_definitivo: gabarito, comentario_conferido: !!q.comentario })),
     concurso_questao_assunto: lab.questoes.filter((q) => q.assunto_id).map((q) => ({ questao_id: q.id, assunto_id: q.assunto_id, principal: true })),
     concurso_est_rodada: [lab.rodada], concurso_est_questao_publica: lab.est.questao_publica,
     concurso_resposta: [], concurso_comentario: [{ questao_id: lab.questoes[0].id, user_id: 'outra', autor_nome: 'Colega', texto: 'Comentário de colega', criado_em: '2026-12-20T10:00:00Z' }], concurso_caderno: [], concurso_caderno_questao: [] };
@@ -50,6 +50,7 @@ abrir(false, (w, gravados) => {
   ok('nome da pessoa e botão Sair no alto', d.querySelector('.topo').textContent.includes('Teste') && !!d.querySelector('[data-acao="sair"]'));
   ok('estatística vem das tabelas do banco', d.querySelectorAll('table.t')[0].querySelectorAll('tbody tr').length === 10);
   d.querySelector('[data-acao="ir"][data-v="questoes"]').click();
+  ok('o texto base da questão aparece acima do enunciado', d.querySelector('main').textContent.includes('Texto base de teste'));
   const alt = d.querySelector('[data-acao="qa"]'); alt.click(); d.querySelector('[data-acao="responder"]').click();
   setTimeout(() => {
     const r = gravados.find((g) => g[0] === 'concurso_resposta');
