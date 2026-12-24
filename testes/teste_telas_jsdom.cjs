@@ -16,6 +16,11 @@ const clicar = (sel, texto) => { const el = [...d.querySelectorAll(sel)].find((e
 const mudar = (sel, valor) => { const el = d.querySelector(sel); el.value = valor; el.dispatchEvent(new w.Event('change', { bubbles: true })); };
 const local_limpar = () => { w.localStorage.clear(); w.location.hash = ''; };
 setTimeout(() => {
+  ok('sem login, abre a tela de entrada', !!d.querySelector('[data-acao="entrar"]') && !!d.querySelector('[data-acao="lab"]'));
+  d.querySelector('[data-acao="lab"]').click();
+  setTimeout(testar, 300);
+}, 300);
+function testar() {
   const CI = w.ConcursoInicial, D = CI.D;
   ok('dados carregados e tela de estatística aberta', !!D && d.querySelector('h1').textContent === 'Estatística das provas');
   ok('faixa de laboratório visível', d.querySelector('.faixa-lab').textContent.includes('fictícios'));
@@ -101,4 +106,5 @@ setTimeout(() => {
   ok('textos sem separadores proibidos', !/[·|]/.test(d.querySelector('main').textContent), (d.querySelector('main').textContent.match(/.{20}[·|].{20}/) || [''])[0]);
   console.log('\n' + (falhas ? falhas + ' FALHA(S)' : 'TUDO CERTO'));
   process.exit(falhas ? 1 : 0);
-}, 300);
+}
+

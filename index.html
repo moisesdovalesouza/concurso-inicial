@@ -43,12 +43,13 @@ body{margin:0}
 </head>
 <body>
 <div id="app" class="ci"><p style="padding:32px">Carregando o Concurso Inicial...</p></div>
+<script src="assets/lib/supabase.umd.js"></script>
 <script>
 'use strict';
 /* Concurso Inicial. Modo laboratório: lê lab/dados-lab.json (fictício), gerado pela conta noturna de verdade
    (ferramentas/semear_lab.py). As respostas, os comentários e os cadernos ficam neste navegador.
    No modo Supabase, a fonte troca para as tabelas concurso_ e as visões concurso_est_*. */
-const VERSAO = '0.2.0-lab';
+const VERSAO = '0.3.0';
 const CHAVE = 'concurso-inicial-lab-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -57,9 +58,21 @@ const num = (v) => Number(v).toLocaleString('pt-BR');
 function wilson(k, n) { if (!n) return [0, 0]; const z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), e = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - e) / d, (c + e) / d]; }
 
 /* ---------- Armazenamento local (laboratório) ---------- */
+/* ---------- Ambiente e conta ---------- */
+// Mesmo Supabase do Pacote Inicial (Termo e Agenda). ?amb=homolog usa o banco de homologação.
+const AMB = new URLSearchParams(location.search).get('amb') === 'homolog' ? 'homolog' : 'producao';
+const CFG = { producao: { url: 'https://wkhlnthcfmacizhyotss.supabase.co', key: 'sb_publishable_KF3D3TUFqRJ34wHWqNR5RQ_CMLVeUO0' },
+  homolog: { url: 'https://xindszcjtwrvnfdcqvbc.supabase.co', key: 'sb_publishable_hTqZe1ACEXbQ-HWXEerw7g_mX5LbAHt' } }[AMB];
+let sb = null, usuario = null, MODO = 'carregando', baseVazia = false;
 const local = (() => { let s; try { s = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { s = {}; }
-  s.respostas ??= []; s.comentarios ??= []; s.cadernos ??= [{ id: 1, nome: 'Revisão de véspera', questoes: [] }]; s.tema ??= 'auto';
-  return { s, salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(s)); } catch (e) {} } }; })();
+  s.respostas ??= []; s.comentarios ??= []; s.cadernos ??= [{ id: 1, nome: 'Revisão de véspera', questoes: [] }];
+  try { s.tema = localStorage.getItem(CHAVE + '-tema') || s.tema || 'auto'; } catch (e) { s.tema ??= 'auto'; }
+  let guardado = null;
+  return { s,
+    salvar() { try { localStorage.setItem(CHAVE + '-tema', s.tema); if (MODO === 'lab') localStorage.setItem(CHAVE, JSON.stringify({ respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos })); } catch (e) {} },
+    // No modo banco, o que é da pessoa vem do Supabase; o do laboratório fica guardado para voltar.
+    trocar(novo) { if (!guardado) guardado = { respostas: s.respostas, comentarios: s.comentarios, cadernos: s.cadernos }; Object.assign(s, novo); },
+    voltarLab() { if (guardado) { Object.assign(s, guardado); guardado = null; } } }; })();
 
 /* ---------- Estatística no navegador (mesma regra da conta noturna) ---------- */
 // Usada quando o filtro de estado ou período corta o grupo; sem esses filtros, vale a tabela da noite.
@@ -235,7 +248,7 @@ function telaQuestoes() {
       const coments = local.s.comentarios.filter((c) => c.q === q.id);
       const abas = ['Comentário com fonte', 'Comentários (' + coments.length + ')', 'Seu histórico'];
       const corpo = E.qt === 0 ? (q.comentario ? `<p>${esc(q.comentario)}</p><p class="r" style="margin-top: 8px">Fonte: ${esc(q.comentario_fonte)}.</p>` : `<p class="s">Esta questão ainda não tem comentário conferido.</p>`)
-        : E.qt === 1 ? `${coments.length ? `<ul>${coments.map((c) => `<li class="li" style="align-items: flex-start"><span class="m"><strong>Você</strong> <span class="r">${new Date(c.em).toLocaleDateString('pt-BR')}</span><span style="display: block">${esc(c.texto)}</span></span></li>`).join('')}</ul>` : '<p class="s">Ninguém comentou ainda.</p>'}<label class="campo" style="margin-top: 12px" for="coment">Seu comentário<textarea id="coment" rows="3" maxlength="4000"></textarea></label><div style="margin-top: 8px"><button type="button" class="b c" data-acao="comentar">Comentar</button></div>`
+        : E.qt === 1 ? `${coments.length ? `<ul>${coments.map((c) => `<li class="li" style="align-items: flex-start"><span class="m"><strong>${esc(c.autor && !c.meu ? c.autor : 'Você')}</strong> <span class="r">${new Date(c.em).toLocaleDateString('pt-BR')}</span><span style="display: block">${esc(c.texto)}</span></span></li>`).join('')}</ul>` : '<p class="s">Ninguém comentou ainda.</p>'}<label class="campo" style="margin-top: 12px" for="coment">Seu comentário<textarea id="coment" rows="3" maxlength="4000"></textarea></label><div style="margin-top: 8px"><button type="button" class="b c" data-acao="comentar">Comentar</button></div>`
         : `<p>${minha.length > 1 ? 'Você já respondeu esta questão ' + minha.length + ' vezes. Acertos: ' + minha.filter((r) => r.ok).length + '.' : 'Primeira vez que você resolve esta questão.'}</p>`;
       depois = `<div style="padding: 12px 16px; background: var(--sup2); border-radius: 2px" role="status"><strong>${ok ? 'Você acertou.' : 'Você errou.'}</strong> <span class="s">Gabarito definitivo: ${esc(q.tipo === 'certo_errado' ? (q.gabarito === 'C' ? 'Certo' : 'Errado') : q.gabarito)}.</span></div>
         <div><h3>Como responderam</h3>${dist}</div>
@@ -255,15 +268,23 @@ function telaQuestoes() {
   <section class="cx"><div class="cc"><h2>Simulado</h2></div><div class="cp"><p>Monte uma prova no formato da banca: número de questões, tempo e regra de nota.</p><div><button type="button" class="b" data-acao="breve">Montar simulado</button></div></div></section></div></div>`;
 }
 
+function telaEntrada() {
+  return `<div class="pag" style="max-width: 560px; min-height: 100vh; justify-content: center"><section class="cx"><div class="cp"><div style="display: flex; align-items: center; gap: 12px"><img src="assets/icone.svg" width="40" height="40" alt=""><h1>Concurso Inicial</h1></div>
+    <p>Entre com a mesma conta Google do Pacote Inicial. Suas respostas, comentários e cadernos ficam guardados na sua conta.</p>
+    <div class="chips" style="gap: 8px"><button type="button" class="b p" data-acao="entrar">Entrar com o Google</button><button type="button" class="b" data-acao="lab">Ver o laboratório</button></div>
+    <p class="r">O laboratório usa dados fictícios e guarda tudo só neste navegador.${AMB === 'homolog' ? ' Ambiente de homologação.' : ''}</p></div></section></div>`;
+}
 function desenhar() {
-  const app = $('#app'); if (!D) return;
+  const app = $('#app');
+  if (MODO === 'entrada') { app.className = 'ci' + (temaEscuro() ? ' esc' : ''); app.innerHTML = telaEntrada() + (E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''); return; }
+  if (!D) return;
   app.className = 'ci' + (temaEscuro() ? ' esc' : '');
   const grupos = MENU.map(([g, itens]) => `<div class="grupo" style="padding-bottom: 16px"><span>${g}</span>${itens.map(([id, nome]) => `<button type="button" class="mi" ${E.tela === id ? 'aria-current="page"' : ''} ${PRONTAS.has(id) ? '' : 'disabled'} data-acao="ir" data-v="${id}"><span>${nome}</span><small style="flex: none; margin-left: 8px">${PRONTAS.has(id) ? '' : 'no mockup'}</small></button>`).join('')}</div>`).join('');
   const main = E.tela === 'questoes' ? telaQuestoes() : telaEstatistica();
   const foco = document.activeElement && document.activeElement.dataset ? (document.activeElement.dataset.qf || document.activeElement.dataset.campo) : null;
   app.innerHTML = `<div class="casca"><div class="menu"><div class="marca"><span style="display: flex; align-items: center; gap: 10px"><img src="assets/icone.svg" width="24" height="24" alt="">Concurso Inicial</span><button type="button" class="b c so" style="background: transparent; color: #ededea; border-color: #5c5c58" aria-expanded="${E.menu}" data-acao="menu">Menu</button></div><nav aria-label="Menu do Concurso Inicial" class="${E.menu ? 'ab' : ''}">${grupos}</nav></div>
-  <div><div class="topo"><div class="chips"><strong>Concurso Inicial</strong><span class="r">versão ${VERSAO}</span></div><div class="chips">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']].map(([v, t]) => `<button type="button" class="chip" aria-pressed="${local.s.tema === v}" data-acao="tema" data-v="${v}">${t}</button>`).join('')}</div></div>
-  <div class="faixa-lab" role="note"><strong>Laboratório.</strong><span>${esc(D.aviso)} Bancas e provas são de teste; a árvore de assuntos é a de Delegado.</span></div>
+  <div><div class="topo"><div class="chips"><strong>Concurso Inicial</strong><span class="r">versão ${VERSAO}${AMB === 'homolog' ? ', homologação' : ''}</span></div><div class="chips">${usuario ? `<span class="r">${esc(nomeUsuario())}</span><button type="button" class="chip" data-acao="sair">Sair</button>` : `<button type="button" class="chip" data-acao="entrada">Entrar</button>`}</div><div class="chips">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']].map(([v, t]) => `<button type="button" class="chip" aria-pressed="${local.s.tema === v}" data-acao="tema" data-v="${v}">${t}</button>`).join('')}</div></div>
+  ${MODO === 'lab' ? `<div class="faixa-lab" role="note"><strong>Laboratório.</strong><span>${baseVazia ? 'Sua base ainda não tem prova conferida, então mostro o laboratório. ' : ''}${esc(D.aviso)} Bancas e provas são de teste; a árvore de assuntos é a de Delegado.</span></div>` : ''}
   <main class="pag">${main}</main></div></div>${E.aviso ? `<div class="aviso" role="status">${esc(E.aviso)}</div>` : ''}`;
   if (foco) { const el = app.querySelector(`[data-qf="${foco}"],[data-campo="${foco}"]`); if (el) el.focus(); }
 }
@@ -282,11 +303,15 @@ document.addEventListener('click', (ev) => {
   else if (a === 'resolver') { const as = D.assuntos.find((x) => x.id === +v); const bancas = [...new Set(D.provas.filter((p) => p.trilha_id === E.et && p.situacao === 'conferida').map((p) => p.banca_id))].sort(); Object.assign(E.qf, { trilha: E.et, banca: bancas[E.eb - 1] || 0, orgao: 0, ano: E.eano || 0, disc: as.disciplina_id, assunto: as.id, tipo: '' }); E.tela = 'questoes'; E.qi = 0; E.qa = null; E.qr = false; }
   else if (a === 'qs') { E.qs[v] = !E.qs[v]; E.qi = 0; E.qa = null; E.qr = false; }
   else if (a === 'qa') E.qa = v;
-  else if (a === 'responder') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.respostas.push({ q: q.id, r: E.qa, ok: E.qa === q.gabarito, em: new Date().toISOString() }); local.salvar(); E.qr = true; E.qt = 0; }
+  else if (a === 'responder') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.respostas.push({ q: q.id, r: E.qa, ok: E.qa === q.gabarito, em: new Date().toISOString() }); local.salvar(); E.qr = true; E.qt = 0; gravar('concurso_resposta', { questao_id: q.id, resposta: E.qa }); }
   else if (a === 'prox') { E.qi++; E.qa = null; E.qr = false; E.qt = 0; }
   else if (a === 'qt') E.qt = +v;
-  else if (a === 'comentar') { const t = ($('#coment') || {}).value; if (!t || !t.trim()) return avisar('Escreva o comentário antes.'); const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.comentarios.push({ q: q.id, texto: t.trim(), em: new Date().toISOString() }); local.salvar(); }
-  else if (a === 'caderno') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; const c = local.s.cadernos[0]; if (!c.questoes.includes(q.id)) c.questoes.push(q.id); local.salvar(); return avisar('Questão salva em ' + c.nome + '.'); }
+  else if (a === 'comentar') { const t = ($('#coment') || {}).value; if (!t || !t.trim()) return avisar('Escreva o comentário antes.'); const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; local.s.comentarios.push({ q: q.id, texto: t.trim(), em: new Date().toISOString(), meu: true }); local.salvar(); gravar('concurso_comentario', { questao_id: q.id, texto: t.trim(), autor_nome: nomeUsuario() }); }
+  else if (a === 'caderno') { const q = questoesFiltradas()[E.qi % questoesFiltradas().length]; const c = local.s.cadernos[0]; if (!c.questoes.includes(q.id)) { c.questoes.push(q.id); salvarCaderno(c, q.id); } local.salvar(); return avisar('Questão salva em ' + c.nome + '.'); }
+  else if (a === 'entrar') { entrar(); return; }
+  else if (a === 'sair') { sair(); return; }
+  else if (a === 'entrada') { MODO = 'entrada'; }
+  else if (a === 'lab') { abrirLab(); return; }
   else if (a === 'breve') return avisar('Esta função entra numa próxima etapa.');
   desenhar();
 });
@@ -299,9 +324,67 @@ document.addEventListener('change', (ev) => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => local.s.tema === 'auto' && desenhar());
 
-window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, get D() { return D; } };
-fetch('lab/dados-lab.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { D = j; desenhar(); })
-  .catch(() => { $('#app').innerHTML = '<p style="padding:32px">Não consegui abrir os dados do laboratório (lab/dados-lab.json).</p>'; });
+/* ---------- Banco (Supabase) ---------- */
+function nomeUsuario() { const m = (usuario && usuario.user_metadata) || {}; return m.full_name || m.name || (usuario && usuario.email) || 'Você'; }
+async function tudo(tab, cols = '*') { let out = [], de = 0; for (;;) { const { data, error } = await sb.from(tab).select(cols).range(de, de + 999); if (error) throw error; out = out.concat(data || []); if (!data || data.length < 1000) break; de += 1000; } return out; }
+async function carregarBanco() {
+  const [trilhas, bancas, orgaos, provas, disciplinas, assuntos, questoes, qa, resumo, assunto, posicao, posicao_assunto, ordem, forma, ano, questao_publica, rodadas, respostas, comentarios, cadernos, cadQ] = await Promise.all([
+    tudo('concurso_trilha'), tudo('concurso_banca'), tudo('concurso_orgao'), tudo('concurso_prova', 'id, trilha_id, orgao_id, banca_id, ano, cargo, formato, n_questoes, situacao, oficial'),
+    tudo('concurso_disciplina', 'id, trilha_id, nome, ordem, ativa'), tudo('concurso_assunto', 'id, disciplina_id, nome, ordem, ativo'),
+    tudo('concurso_questao', 'id, prova_id, numero, tipo, disciplina_id, enunciado, alternativas, gabarito_definitivo, situacao, forma, desatualizada, desatualizada_motivo, comentario, comentario_fonte, comentario_conferido'),
+    tudo('concurso_questao_assunto', 'questao_id, assunto_id, principal'),
+    tudo('concurso_est_resumo'), tudo('concurso_est_assunto'), tudo('concurso_est_posicao'), tudo('concurso_est_posicao_assunto'), tudo('concurso_est_ordem'), tudo('concurso_est_forma'), tudo('concurso_est_ano'),
+    tudo('concurso_est_questao_publica'), tudo('concurso_est_rodada', 'id, terminada_em'),
+    tudo('concurso_resposta', 'questao_id, resposta, acertou, respondida_em'), tudo('concurso_comentario', 'questao_id, user_id, autor_nome, texto, criado_em'),
+    tudo('concurso_caderno', 'id, nome'), tudo('concurso_caderno_questao', 'caderno_id, questao_id')]);
+  const principal = new Map(qa.filter((x) => x.principal).map((x) => [x.questao_id, x.assunto_id]));
+  const dados = { formato: 'concurso-inicial.banco.v1', aviso: '', trilhas, bancas, orgaos, provas,
+    disciplinas: disciplinas.filter((d) => d.ativa !== false).sort((a, b) => a.ordem - b.ordem), assuntos: assuntos.filter((a) => a.ativo !== false).sort((a, b) => a.disciplina_id - b.disciplina_id || a.ordem - b.ordem),
+    questoes: questoes.map((q) => ({ ...q, gabarito: q.gabarito_definitivo, assunto_id: principal.get(q.id) ?? null, comentario: q.comentario_conferido ? q.comentario : null })),
+    est: { resumo, assunto, posicao, posicao_assunto, ordem, forma, ano, questao_publica },
+    rodada: rodadas.sort((a, b) => b.id - a.id)[0] || { terminada_em: new Date().toISOString() } };
+  const meus = { respostas: respostas.sort((a, b) => a.respondida_em < b.respondida_em ? -1 : 1).map((r) => ({ q: r.questao_id, r: r.resposta, ok: !!r.acertou, em: r.respondida_em })),
+    comentarios: comentarios.map((c) => ({ q: c.questao_id, texto: c.texto, em: c.criado_em, autor: c.autor_nome, meu: c.user_id === usuario.id })),
+    cadernos: cadernos.length ? cadernos.map((c) => ({ id: c.id, nome: c.nome, questoes: cadQ.filter((x) => x.caderno_id === c.id).map((x) => x.questao_id) })) : [{ id: null, nome: 'Revisão de véspera', questoes: [] }] };
+  return { dados, meus };
+}
+async function gravar(tab, linha) {
+  if (MODO !== 'banco') return null;
+  const { data, error } = await sb.from(tab).insert(linha).select().single();
+  if (error) { avisar('Não consegui guardar na sua conta. Tente de novo.'); return null; }
+  return data;
+}
+async function salvarCaderno(c, qid) {
+  if (MODO !== 'banco') return;
+  if (!c.id) { const novo = await gravar('concurso_caderno', { nome: c.nome }); if (!novo) return; c.id = novo.id; }
+  await gravar('concurso_caderno_questao', { caderno_id: c.id, questao_id: qid });
+}
+async function entrar() {
+  if (!sb) return avisar('Não consegui falar com o servidor de login agora.');
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + location.search } });
+  if (error) avisar('Não consegui abrir o login do Google.');
+}
+async function sair() { if (sb) await sb.auth.signOut(); usuario = null; local.voltarLab(); MODO = 'entrada'; D = null; desenhar(); }
+async function abrirLab(motivoVazia) {
+  try { const r = await fetch('lab/dados-lab.json'); if (!r.ok) throw new Error(r.status); D = await r.json(); }
+  catch (e) { $('#app').innerHTML = '<p style="padding:32px">Não consegui abrir os dados do laboratório.</p>'; return; }
+  baseVazia = !!motivoVazia; local.voltarLab(); MODO = 'lab'; desenhar();
+}
+async function iniciar() {
+  if (window.supabase && window.supabase.createClient) {
+    sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'concursoInicial.sessao' + (AMB === 'homolog' ? '.homolog' : '') } });
+    const { data } = await sb.auth.getSession();
+    usuario = data && data.session ? data.session.user : null;
+  }
+  if (!usuario) { MODO = 'entrada'; desenhar(); return; }
+  try {
+    const { dados, meus } = await carregarBanco();
+    if (!dados.provas.some((p) => p.situacao === 'conferida')) return abrirLab(true);
+    D = dados; local.trocar(meus); MODO = 'banco'; desenhar();
+  } catch (e) { avisar('Não consegui ler o banco. Mostrando o laboratório.'); abrirLab(); }
+}
+window.ConcursoInicial = { calcular, baseConta, doServidor, E, desenhar, get D() { return D; }, get MODO() { return MODO; } };
+iniciar();
 </script>
 </body>
 </html>

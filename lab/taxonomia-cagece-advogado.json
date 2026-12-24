@@ -1,0 +1,530 @@
+{
+ "formato": "concurso-inicial.taxonomia.rascunho.v0",
+ "autor": "CLDE",
+ "data": "2026-12-23",
+ "situacao": "rascunho para revisão do Moisés e do CGPT",
+ "disciplinas": [
+  {
+   "bloco": "Bloco geral",
+   "disciplina": "Língua Portuguesa",
+   "peso_2013": "15 questões de 1 ponto em 2013",
+   "assuntos": [
+    {
+     "nome": "Compreensão e interpretação de textos",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Tipologia e gêneros textuais",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Ortografia e acentuação",
+     "normas": "Acordo Ortográfico em vigor desde 2016",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Classes de palavras, concordância e regência",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Crase, pontuação e colocação pronominal",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Coesão, coerência e reescrita de frases",
+     "normas": "",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Bloco geral",
+   "disciplina": "Atualidades",
+   "peso_2013": "5 questões de 1 ponto em 2013",
+   "assuntos": [
+    {
+     "nome": "Saneamento, recursos hídricos e meio ambiente no Ceará e no Brasil",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Política, economia e sociedade: fatos recentes",
+     "normas": "",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Bloco geral",
+   "disciplina": "Raciocínio Lógico Matemático",
+   "peso_2013": "5 questões de 2 pontos em 2013",
+   "assuntos": [
+    {
+     "nome": "Proposições, conectivos e equivalências lógicas",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Problemas aritméticos, porcentagem e razão e proporção",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Sequências e raciocínio sequencial",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Análise combinatória e probabilidade básica",
+     "normas": "",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Bloco geral",
+   "disciplina": "Informática Básica",
+   "peso_2013": "5 questões de 2 pontos em 2013",
+   "assuntos": [
+    {
+     "nome": "Sistema operacional e arquivos",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Editores de texto e planilhas",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Internet, correio eletrônico e navegação",
+     "normas": "",
+     "marca": ""
+    },
+    {
+     "nome": "Segurança da informação e proteção de dados",
+     "normas": "LGPD, Lei 13.709 de 2018",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Constitucional",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Princípios fundamentais, direitos e garantias",
+     "normas": "Constituição Federal",
+     "marca": ""
+    },
+    {
+     "nome": "Organização do Estado e competências em saneamento",
+     "normas": "CF arts. 21, 23 e 30",
+     "marca": ""
+    },
+    {
+     "nome": "Administração Pública na Constituição",
+     "normas": "CF arts. 37 a 41",
+     "marca": ""
+    },
+    {
+     "nome": "Ordem econômica, estatais e serviços públicos",
+     "normas": "CF arts. 170, 173 e 175",
+     "marca": ""
+    },
+    {
+     "nome": "Controle de constitucionalidade",
+     "normas": "Leis 9.868 e 9.882 de 1999",
+     "marca": ""
+    },
+    {
+     "nome": "Sistema tributário e reforma tributária na Constituição",
+     "normas": "EC 132 de 2023",
+     "marca": "mudou"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Administrativo",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Princípios, poderes e atos administrativos",
+     "normas": "LINDB arts. 20 a 30, incluídos pela Lei 13.655 de 2018",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Administração indireta e empresas estatais",
+     "normas": "Lei das Estatais, Lei 13.303 de 2016",
+     "marca": "novo"
+    },
+    {
+     "nome": "Licitações e contratos das estatais",
+     "normas": "Lei 13.303 de 2016; Lei 14.133 de 2021 no que couber",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Serviços públicos, concessões e PPPs",
+     "normas": "Leis 8.987 de 1995 e 11.079 de 2004",
+     "marca": ""
+    },
+    {
+     "nome": "Consórcios públicos e regionalização do saneamento",
+     "normas": "Lei 11.107 de 2005; Lei 14.026 de 2020",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Processo administrativo",
+     "normas": "Lei 9.784 de 1999",
+     "marca": ""
+    },
+    {
+     "nome": "Improbidade administrativa",
+     "normas": "Lei 8.429 de 1992, com a Lei 14.230 de 2021",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Responsabilidade civil do Estado e das prestadoras",
+     "normas": "CF art. 37 §6º",
+     "marca": ""
+    },
+    {
+     "nome": "Regulação e agências reguladoras",
+     "normas": "Lei 13.848 de 2019; resoluções da ARCE a conferir",
+     "marca": "novo"
+    },
+    {
+     "nome": "Controle, transparência e anticorrupção",
+     "normas": "Leis 12.527 de 2011 e 12.846 de 2013",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Financeiro e Tributário",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Orçamento público e despesa",
+     "normas": "Lei 4.320 de 1964",
+     "marca": ""
+    },
+    {
+     "nome": "Responsabilidade fiscal e estatais dependentes",
+     "normas": "LC 101 de 2000",
+     "marca": ""
+    },
+    {
+     "nome": "Sistema tributário nacional, competência e imunidades",
+     "normas": "CTN; CF arts. 145 a 162",
+     "marca": ""
+    },
+    {
+     "nome": "Tributos, taxas e tarifas: natureza da cobrança de água e esgoto",
+     "normas": "CTN; Lei 11.445 de 2007",
+     "marca": ""
+    },
+    {
+     "nome": "Obrigação, crédito, prescrição e decadência",
+     "normas": "CTN",
+     "marca": ""
+    },
+    {
+     "nome": "Reforma tributária: IBS e CBS",
+     "normas": "EC 132 de 2023; LC 214 de 2025",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito de Empresa",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Empresário, estabelecimento e registro",
+     "normas": "Código Civil, Livro II",
+     "marca": ""
+    },
+    {
+     "nome": "Sociedades em geral e limitadas",
+     "normas": "Código Civil",
+     "marca": ""
+    },
+    {
+     "nome": "Títulos de crédito",
+     "normas": "Código Civil; leis especiais",
+     "marca": ""
+    },
+    {
+     "nome": "Recuperação judicial e falência",
+     "normas": "Lei 11.101 de 2005, com a Lei 14.112 de 2020",
+     "marca": "mudou"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Concorrencial e Sociedades Anônimas",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Sociedade anônima: constituição, órgãos e acionistas",
+     "normas": "Lei 6.404 de 1976",
+     "marca": ""
+    },
+    {
+     "nome": "Sociedade de economia mista na Lei das S.A.",
+     "normas": "Lei 6.404 de 1976, arts. 235 a 240",
+     "marca": ""
+    },
+    {
+     "nome": "Governança das estatais",
+     "normas": "Lei 13.303 de 2016",
+     "marca": "novo"
+    },
+    {
+     "nome": "Defesa da concorrência",
+     "normas": "Lei 12.529 de 2011",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito do Trabalho e Processo do Trabalho",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Contrato de trabalho, jornada e remuneração",
+     "normas": "CLT, com a Lei 13.467 de 2017",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Empregado público de estatal: concurso, dispensa e teto",
+     "normas": "CF art. 37; jurisprudência do STF e TST",
+     "marca": ""
+    },
+    {
+     "nome": "Terceirização e responsabilidade da tomadora",
+     "normas": "Lei 6.019 de 1974, com a Lei 13.429 de 2017",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Saúde e segurança do trabalho",
+     "normas": "CLT; normas regulamentadoras",
+     "marca": ""
+    },
+    {
+     "nome": "Processo do trabalho: competência, procedimentos e recursos",
+     "normas": "CLT, com a Lei 13.467 de 2017",
+     "marca": "mudou"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Previdenciário",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Regime geral: segurados, custeio e benefícios",
+     "normas": "Leis 8.212 e 8.213 de 1991",
+     "marca": ""
+    },
+    {
+     "nome": "Reforma da previdência",
+     "normas": "EC 103 de 2019; no edital de 2013 era a EC 20 de 1998",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Previdência complementar de estatais",
+     "normas": "LCs 108 e 109 de 2001",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Civil",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "LINDB e parte geral",
+     "normas": "Decreto-Lei 4.657 de 1942; Código Civil",
+     "marca": ""
+    },
+    {
+     "nome": "Obrigações e contratos",
+     "normas": "Código Civil",
+     "marca": ""
+    },
+    {
+     "nome": "Responsabilidade civil",
+     "normas": "Código Civil",
+     "marca": ""
+    },
+    {
+     "nome": "Prescrição e decadência",
+     "normas": "Código Civil",
+     "marca": ""
+    },
+    {
+     "nome": "Bens públicos, posse e propriedade",
+     "normas": "Código Civil",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Processual Civil",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Normas fundamentais, jurisdição e competência",
+     "normas": "CPC, Lei 13.105 de 2015",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Partes, prazos e atos processuais",
+     "normas": "CPC de 2015",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Tutela provisória, que substituiu cautelares e antecipação",
+     "normas": "CPC de 2015",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Procedimento comum, sentença e cumprimento",
+     "normas": "CPC de 2015",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Recursos e precedentes",
+     "normas": "CPC de 2015",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Juizados especiais",
+     "normas": "Lei 9.099 de 1995",
+     "marca": ""
+    },
+    {
+     "nome": "Mandado de segurança e ações coletivas",
+     "normas": "Leis 12.016 de 2009, 7.347 de 1985 e 4.717 de 1965",
+     "marca": "novo"
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito do Consumidor",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Relação de consumo e serviço público",
+     "normas": "CDC, Lei 8.078 de 1990",
+     "marca": ""
+    },
+    {
+     "nome": "Direitos básicos, responsabilidade e práticas abusivas",
+     "normas": "CDC",
+     "marca": ""
+    },
+    {
+     "nome": "Serviço essencial: corte de água e cobrança",
+     "normas": "CDC; Lei 11.445 de 2007; jurisprudência do STJ",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Penal",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Parte geral: aplicação da lei e crime",
+     "normas": "Código Penal",
+     "marca": ""
+    },
+    {
+     "nome": "Crimes contra a administração pública",
+     "normas": "Código Penal, arts. 312 a 359",
+     "marca": ""
+    },
+    {
+     "nome": "Crimes em licitações e contratos",
+     "normas": "Código Penal, arts. 337-E a 337-P, incluídos pela Lei 14.133 de 2021",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Crimes ambientais",
+     "normas": "Lei 9.605 de 1998",
+     "marca": ""
+    },
+    {
+     "nome": "Crimes contra o sistema financeiro",
+     "normas": "Lei 7.492 de 1986",
+     "marca": ""
+    },
+    {
+     "nome": "Infrações de menor potencial ofensivo",
+     "normas": "Lei 9.099 de 1995",
+     "marca": ""
+    }
+   ]
+  },
+  {
+   "bloco": "Conhecimentos Específicos",
+   "disciplina": "Direito Ambiental e Saneamento",
+   "peso_2013": "bloco de Conhecimentos Específicos: 20 questões de 3 pontos; peso por disciplina não informado",
+   "assuntos": [
+    {
+     "nome": "Meio ambiente na Constituição e política nacional",
+     "normas": "CF art. 225; Lei 6.938 de 1981",
+     "marca": ""
+    },
+    {
+     "nome": "Licenciamento e competências",
+     "normas": "LC 140 de 2011",
+     "marca": "novo"
+    },
+    {
+     "nome": "Saneamento básico: princípios, titularidade e regulação",
+     "normas": "Lei 11.445 de 2007, com a Lei 14.026 de 2020",
+     "marca": "mudou"
+    },
+    {
+     "nome": "Normas de referência da ANA e metas de universalização",
+     "normas": "Lei 14.026 de 2020",
+     "marca": "novo"
+    },
+    {
+     "nome": "Recursos hídricos",
+     "normas": "Lei 9.433 de 1997",
+     "marca": "novo"
+    },
+    {
+     "nome": "Resíduos sólidos",
+     "normas": "Lei 12.305 de 2010",
+     "marca": "novo"
+    },
+    {
+     "nome": "Educação ambiental e infrações sanitárias",
+     "normas": "Leis 9.795 de 1999 e 6.437 de 1977",
+     "marca": ""
+    }
+   ]
+  }
+ ]
+}
