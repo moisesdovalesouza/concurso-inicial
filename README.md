@@ -24,3 +24,10 @@ Situação: **laboratório**. Nada daqui está publicado nem aplicado no Supabas
 ## Regras
 
 As regras de desenho e de trabalho estão em `docs/DIRETRIZES.md`. O documento de requisitos fica no Google Drive do Moisés.
+
+## Produção (24 de dezembro de 2026)
+- Banco criado no Supabase do Pacote Inicial (termoinicial): 0001, 0002 com 0003 numa só migração, 0004 junto, e 0005 (árvores). As 119 tabelas do Termo e da Agenda ficaram como estavam.
+- Teste com tudo desfeito no fim: estatística repetível, correção da resposta, ninguém forja acerto nem vê resposta alheia, só curador grava, a conta só roda no servidor, anônimo não vê nada.
+- Conta da noite agendada no pg_cron: concurso-estatistica, todo dia às 6h UTC (3h de Brasília).
+- Curador: a conta do Moisés.
+- Site: falta tornar o repositório público e ligar o GitHub Pages (main, raiz), que só o dono faz.
