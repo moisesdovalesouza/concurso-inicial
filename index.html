@@ -526,9 +526,16 @@ async function abrirLab(motivoVazia) {
   catch (e) { $('#app').innerHTML = '<p style="padding:32px">Não consegui abrir os dados do laboratório.</p>'; return; }
   baseVazia = !!motivoVazia; local.voltarLab(); MODO = 'lab'; desenhar();
 }
+// Produção: a mesma sessão da Agenda Inicial (mesmo endereço e mesmo Supabase), para entrar direto em qualquer um dos dois.
+function chaveSessao() {
+  if (AMB === 'homolog') return 'concursoInicial.sessao.homolog';
+  const nova = 'agendaInicial.sessao', antiga = 'concursoInicial.sessao';
+  try { const v = localStorage.getItem(antiga); if (v && !localStorage.getItem(nova)) localStorage.setItem(nova, v); if (v) localStorage.removeItem(antiga); } catch (e) {}
+  return nova;
+}
 async function iniciar() {
   if (window.supabase && window.supabase.createClient) {
-    sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'concursoInicial.sessao' + (AMB === 'homolog' ? '.homolog' : '') } });
+    sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: chaveSessao() } });
     const { data } = await sb.auth.getSession();
     usuario = data && data.session ? data.session.user : null;
   }
