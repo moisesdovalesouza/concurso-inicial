@@ -35,3 +35,6 @@ Pedido do Moisés: só informação relevante, partindo das necessidades de quem
 - **Quanto confiar:** uma linha no alto com quantas provas, de que anos e quantas questões por prova; com menos de 5 provas, avisa que são pistas.
 
 Cortado por não mudar decisão: contagem de bancas e de estados, gráfico de tendência por ano (virou a seta na lista), o número do W de Kendall (virou uma frase), a tabela de provas e a explicação da conta (ficaram num detalhe fechado no fim).
+
+## Pacote Inicial: tudo é opcional (24/12/2026)
+A Agenda Inicial e o Concurso Inicial são opcionais um em relação ao outro: a pessoa adere a um só se quiser. Nenhum dos dois pode exigir o outro para funcionar, e a ligação entre eles só existe quando a pessoa escolhe.
